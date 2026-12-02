@@ -440,7 +440,7 @@ fun ProfileScreen(
                             } catch (e: Exception) {
                                 2
                             }
-                            val update = AppUpdateManager.checkForUpdates(currentCode)
+                            val update = AppUpdateManager.checkForUpdates(currentCode, currentVersionName)
                             if (update == null) {
                                 Toast.makeText(context, "আপনার অ্যাপটি সর্বশেষ সংস্করণে আপ-টু-ডেট আছে (v$currentVersionName)", Toast.LENGTH_SHORT).show()
                             }

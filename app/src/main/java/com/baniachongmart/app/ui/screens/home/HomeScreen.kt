@@ -44,8 +44,10 @@ fun HomeScreen(
     // Background In-App Update Check on app start (direct flavor only for Play Store policy compliance)
     LaunchedEffect(Unit) {
         if (BuildConfig.ENABLE_EXTERNAL_UPDATE) {
+            var currentVersion = ""
             val currentCode = try {
                 val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                currentVersion = pInfo.versionName ?: ""
                 if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
                     pInfo.longVersionCode.toInt()
                 } else {
@@ -55,7 +57,7 @@ fun HomeScreen(
             } catch (e: Exception) {
                 2
             }
-            AppUpdateManager.checkForUpdates(currentCode)
+            AppUpdateManager.checkForUpdates(currentCode, currentVersion)
         }
     }
 
