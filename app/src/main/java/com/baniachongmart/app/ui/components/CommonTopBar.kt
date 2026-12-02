@@ -63,16 +63,9 @@ fun CommonTopBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color(0xFFF0FDF4),
-                            Color.White
-                        )
-                    )
-                )
+                .background(Color.White)
         ) {
-            // Layered green leaf artwork on the top-right matching the reference header
+            // Airy watercolor green leaf artwork on the top-right matching the reference header
             Image(
                 painter = painterResource(id = R.drawable.bg_header_leaves),
                 contentDescription = null,

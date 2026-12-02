@@ -334,10 +334,10 @@ fun ProductCard(
                                 !product.isInStock -> "স্টক নেই"
                                 isAddedJustNow -> "যুক্ত হয়েছে"
                                 requiresOptionChoice -> "অপশন দেখুন"
-                                else -> "যোগ করুন"
+                                else -> "কার্টে যোগ করুন"
                             },
                             color = if (product.isInStock) Color.White else TextTertiary,
-                            fontSize = 10.5.sp,
+                            fontSize = 9.5.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
