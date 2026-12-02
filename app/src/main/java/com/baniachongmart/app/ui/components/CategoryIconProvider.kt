@@ -1,12 +1,12 @@
 package com.baniachongmart.app.ui.components
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -112,25 +112,26 @@ fun HomeCategoryIconChip(
             .padding(vertical = 4.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Box(
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = if (isSelected) GreenContainer else iconSpec.containerColor,
+            shadowElevation = if (isSelected) 3.dp else 1.5.dp,
+            border = if (isSelected) {
+                BorderStroke(1.8.dp, GreenPrimary)
+            } else {
+                BorderStroke(0.8.dp, Color(0xFFE2E8F0))
+            },
             modifier = Modifier
-                .size(54.dp)
-                .clip(RoundedCornerShape(15.dp))
-                .background(if (isSelected) GreenContainer else iconSpec.containerColor)
-                .then(
-                    if (isSelected) {
-                        Modifier.border(1.8.dp, GreenPrimary, RoundedCornerShape(15.dp))
-                    } else {
-                        Modifier.border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(15.dp))
-                    }
-                ),
-            contentAlignment = Alignment.Center
+                .fillMaxWidth()
+                .height(58.dp)
         ) {
-            Image(
-                painter = painterResource(id = iconSpec.iconRes),
-                contentDescription = title,
-                modifier = Modifier.size(30.dp)
-            )
+            Box(contentAlignment = Alignment.Center) {
+                Image(
+                    painter = painterResource(id = iconSpec.iconRes),
+                    contentDescription = title,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(6.dp))

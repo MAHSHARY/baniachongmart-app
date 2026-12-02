@@ -1,9 +1,12 @@
 package com.baniachongmart.app.ui.navigation
 
 import android.net.Uri
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.Home
@@ -34,7 +37,9 @@ import com.baniachongmart.app.ui.screens.splash.SplashScreen
 import com.baniachongmart.app.ui.screens.wishlist.WishlistScreen
 import com.baniachongmart.app.ui.theme.AmberContainer
 import com.baniachongmart.app.ui.theme.AmberSecondary
+import com.baniachongmart.app.ui.theme.GreenContainer
 import com.baniachongmart.app.ui.theme.GreenPrimary
+import com.baniachongmart.app.ui.theme.OutlineColor
 import com.baniachongmart.app.ui.theme.Surface
 import com.baniachongmart.app.ui.theme.TextSecondary
 
@@ -110,54 +115,59 @@ fun AppNavigation(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar(
-                    containerColor = Surface
-                ) {
-                    bottomNavItems.forEach { screen ->
-                        val isSelected = currentRoute == screen.route
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                navController.navigate(screen.route) {
-                                    popUpTo(navController.graph.findStartDestination().id) {
-                                        saveState = true
-                                    }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
-                            icon = {
-                                if (screen == Screen.Cart && totalCartCount > 0) {
-                                    BadgedBox(
-                                        badge = {
-                                            Badge(
-                                                containerColor = AmberSecondary
-                                            ) {
-                                                Text(text = totalCartCount.toString(), fontSize = 10.sp)
-                                            }
+                Column {
+                    HorizontalDivider(thickness = 0.8.dp, color = OutlineColor)
+                    NavigationBar(
+                        containerColor = Color.White,
+                        tonalElevation = 0.dp
+                    ) {
+                        bottomNavItems.forEach { screen ->
+                            val isSelected = currentRoute == screen.route
+                            NavigationBarItem(
+                                selected = isSelected,
+                                onClick = {
+                                    navController.navigate(screen.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
                                         }
-                                    ) {
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = {
+                                    if (screen == Screen.Cart && totalCartCount > 0) {
+                                        BadgedBox(
+                                            badge = {
+                                                Badge(
+                                                    containerColor = Color(0xFFEF4444),
+                                                    contentColor = Color.White
+                                                ) {
+                                                    Text(text = totalCartCount.toString(), fontSize = 10.sp)
+                                                }
+                                            }
+                                        ) {
+                                            screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
+                                        }
+                                    } else {
                                         screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
                                     }
-                                } else {
-                                    screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
-                                }
-                            },
-                            label = {
-                                Text(
-                                    text = screen.titleBn,
-                                    fontSize = 11.sp,
-                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal
+                                },
+                                label = {
+                                    Text(
+                                        text = screen.titleBn,
+                                        fontSize = 11.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = GreenPrimary,
+                                    selectedTextColor = GreenPrimary,
+                                    indicatorColor = GreenContainer,
+                                    unselectedIconColor = TextSecondary,
+                                    unselectedTextColor = TextSecondary
                                 )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = GreenPrimary,
-                                selectedTextColor = GreenPrimary,
-                                indicatorColor = AmberContainer,
-                                unselectedIconColor = TextSecondary,
-                                unselectedTextColor = TextSecondary
                             )
-                        )
+                        }
                     }
                 }
             }
@@ -193,6 +203,15 @@ fun AppNavigation(
                     },
                     onNavigateToWishlist = {
                         navController.navigate(Screen.Wishlist.route)
+                    },
+                    onNavigateToCategories = {
+                        navController.navigate(Screen.Categories.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
                     }
                 )
             }

@@ -88,7 +88,12 @@ class HomeViewModel(
 
         val categoryProductsList = if (!preloadedAll.isNullOrEmpty()) {
             featuredCategories.mapNotNull { category ->
-                val rawProds = preloadedAll.filter { p -> p.categories.any { it.id == category.id } }
+                val cachedCatProds = AppCache.productsByCategory["cat_all_${category.id}"]
+                val rawProds = if (!cachedCatProds.isNullOrEmpty()) {
+                    cachedCatProds
+                } else {
+                    preloadedAll.filter { p -> p.categories.any { it.id == category.id } }
+                }
                 val categoryProds = if (category.id == 66) {
                     rawProds.filter { p -> !p.categories.any { it.id == 62 } }
                 } else {

@@ -358,7 +358,7 @@ fun CategoryProductsScreen(
                             ProductCard(
                                 product = product,
                                 onClick = { onProductClick(product.id) },
-                                onAddToCart = { CartRepository.addToCart(product) }
+                                onAddToCart = { qty -> CartRepository.addToCart(product, quantity = qty) }
                             )
                         }
                     }

@@ -33,6 +33,7 @@ fun HomeScreen(
     onNavigateToCart: () -> Unit,
     onNavigateToCategory: (Int, String) -> Unit,
     onNavigateToWishlist: () -> Unit = {},
+    onNavigateToCategories: () -> Unit = {},
     viewModel: HomeViewModel = remember { HomeViewModel() }
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -159,12 +160,22 @@ fun HomeScreen(
 
                             if (uiState.selectedCategory != null) {
                                 Text(
-                                    text = "সব পণ্য দেখুন",
+                                    text = "সব পণ্য দেখুন →",
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = AmberSecondary,
                                     modifier = Modifier.clickable {
                                         viewModel.filterByCategory(null)
+                                    }
+                                )
+                            } else {
+                                Text(
+                                    text = "সব দেখুন →",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = AmberSecondary,
+                                    modifier = Modifier.clickable {
+                                        onNavigateToCategories()
                                     }
                                 )
                             }
@@ -251,7 +262,7 @@ fun HomeScreen(
                             ProductCard(
                                 product = product,
                                 onClick = { onProductClick(product.id) },
-                                onAddToCart = { CartRepository.addToCart(product) }
+                                onAddToCart = { qty -> CartRepository.addToCart(product, quantity = qty) }
                             )
                         }
                     }
@@ -301,7 +312,7 @@ fun HomeScreen(
                             ProductCard(
                                 product = product,
                                 onClick = { onProductClick(product.id) },
-                                onAddToCart = { CartRepository.addToCart(product) }
+                                onAddToCart = { qty -> CartRepository.addToCart(product, quantity = qty) }
                             )
                         }
                     }
@@ -338,7 +349,7 @@ fun HomeScreen(
                                     }
 
                                     Text(
-                                        text = "সব দেখুন >",
+                                        text = "সব দেখুন →",
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = AmberSecondary,
@@ -354,7 +365,7 @@ fun HomeScreen(
                                 ProductCard(
                                     product = product,
                                     onClick = { onProductClick(product.id) },
-                                    onAddToCart = { CartRepository.addToCart(product) }
+                                    onAddToCart = { qty -> CartRepository.addToCart(product, quantity = qty) }
                                 )
                             }
                         }

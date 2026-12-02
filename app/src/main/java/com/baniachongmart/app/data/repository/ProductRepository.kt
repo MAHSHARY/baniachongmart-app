@@ -218,13 +218,13 @@ class ProductRepository {
             val publishedProducts = fetchAllPublishedProductsSafe(cacheBust = cb)
 
             val resultList = if (publishedProducts != null) {
-                val publishedCounts = mutableMapOf<Int, Int>()
+                val productsByCat = mutableMapOf<Int, MutableList<Product>>()
                 val refLookup = mutableMapOf<Int, Category>()
 
                 publishedProducts.forEach { product ->
                     AppCache.productDetails[product.id] = product
                     product.categories.forEach { catRef ->
-                        publishedCounts[catRef.id] = (publishedCounts[catRef.id] ?: 0) + 1
+                        productsByCat.getOrPut(catRef.id) { mutableListOf() }.add(product)
                         if (!seenCatIds.contains(catRef.id) && !refLookup.containsKey(catRef.id)) {
                             refLookup[catRef.id] = Category(
                                 id = catRef.id,
@@ -237,10 +237,47 @@ class ProductRepository {
                 }
 
                 AppCache.allPublishedProducts = publishedProducts
-
                 val merged = allRawCategories + refLookup.values
+
+                // For any category whose WooCommerce term count differs from the product.categories count
+                // (e.g. Sweet where Store API omits product.categories [], or Dairy/Drafts where WP count is stale),
+                // verify live directly via /products?category={id}.
+                val mismatchCats = merged.filter { cat ->
+                    val taggedCount = productsByCat[cat.id]?.size ?: 0
+                    cat.count > 0 && taggedCount != cat.count
+                }
+                if (mismatchCats.isNotEmpty()) {
+                    coroutineScope {
+                        mismatchCats.chunked(6).forEach { batch ->
+                            batch.map { cat ->
+                                async {
+                                    try {
+                                        val directProds = RetrofitClient.api.getProducts(
+                                            page = 1,
+                                            perPage = 100,
+                                            categoryId = cat.id,
+                                            cacheBust = cb
+                                        ).filter { !it.isExcludedProduct() }
+                                        productsByCat[cat.id] = directProds.toMutableList()
+                                        directProds.forEach { AppCache.productDetails[it.id] = it }
+                                    } catch (_: Exception) {
+                                        // Keep existing map on transient failure
+                                    }
+                                }
+                            }.awaitAll()
+                        }
+                    }
+                }
+
+                // Cache exact per-category product lists when complete (<100 items) for instant Home & Category loading
+                productsByCat.forEach { (catId, list) ->
+                    if (list.isNotEmpty() && list.size < 100) {
+                        AppCache.productsByCategory["cat_all_$catId"] = list
+                    }
+                }
+
                 merged.map { cat ->
-                    cat.copy(count = publishedCounts[cat.id] ?: 0)
+                    cat.copy(count = productsByCat[cat.id]?.size ?: 0)
                 }.filter { it.count > 0 }.sortedByDescending { it.count }
             } else if (allRawCategories.isNotEmpty()) {
                 val activeCategories = allRawCategories.filter { it.count > 0 }.sortedByDescending { it.count }

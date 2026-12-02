@@ -744,7 +744,7 @@ fun ProductDetailScreen(
                                 ProductCard(
                                     product = relProduct,
                                     onClick = { onProductClick(relProduct.id) },
-                                    onAddToCart = { CartRepository.addToCart(relProduct) },
+                                    onAddToCart = { qty -> CartRepository.addToCart(relProduct, quantity = qty) },
                                     modifier = Modifier.width(160.dp)
                                 )
                             }
