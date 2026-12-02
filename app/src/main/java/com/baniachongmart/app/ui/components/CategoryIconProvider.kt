@@ -5,6 +5,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -114,7 +115,7 @@ fun HomeCategoryIconChip(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = CircleShape,
             color = if (isSelected) GreenContainer else iconSpec.containerColor,
             shadowElevation = if (isSelected) 3.dp else 1.5.dp,
             border = if (isSelected) {
@@ -122,9 +123,7 @@ fun HomeCategoryIconChip(
             } else {
                 BorderStroke(0.8.dp, Color(0xFFE2E8F0))
             },
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(58.dp)
+            modifier = Modifier.size(60.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Image(

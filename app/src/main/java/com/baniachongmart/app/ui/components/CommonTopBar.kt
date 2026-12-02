@@ -213,13 +213,5 @@ fun CommonTopBar(
                 }
             }
         }
-
-        // Subtle Emerald Bottom Border
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.5.dp)
-                .background(GreenPrimary.copy(alpha = 0.85f))
-        )
     }
 }
