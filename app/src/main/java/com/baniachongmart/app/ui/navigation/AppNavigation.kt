@@ -17,12 +17,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
+import com.baniachongmart.app.R
 import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.ProductRepository
 import com.baniachongmart.app.ui.screens.account.MyAccountScreen
@@ -148,6 +150,11 @@ fun AppNavigation(
                                         ) {
                                             screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
                                         }
+                                    } else if (screen == Screen.Categories) {
+                                        Icon(
+                                            painter = painterResource(id = R.drawable.ic_nav_categories),
+                                            contentDescription = screen.titleBn
+                                        )
                                     } else {
                                         screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
                                     }

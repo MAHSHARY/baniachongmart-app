@@ -169,8 +169,10 @@ object AppUpdateManager {
     }
 
     internal fun isNewerVersion(remote: String, local: String): Boolean {
-        val remoteParts = remote.split(".").map { it.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0 }
-        val localParts = local.split(".").map { it.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0 }
+        val normRemote = remote.replace(Regex("[,_\\-]"), ".")
+        val normLocal = local.replace(Regex("[,_\\-]"), ".")
+        val remoteParts = normRemote.split(".").filter { it.isNotBlank() }.map { it.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0 }
+        val localParts = normLocal.split(".").filter { it.isNotBlank() }.map { it.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0 }
         val maxLen = maxOf(remoteParts.size, localParts.size)
         for (i in 0 until maxLen) {
             val r = remoteParts.getOrElse(i) { 0 }

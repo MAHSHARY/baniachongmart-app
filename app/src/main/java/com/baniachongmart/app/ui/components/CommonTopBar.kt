@@ -2,7 +2,6 @@ package com.baniachongmart.app.ui.components
 
 import android.app.Activity
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,11 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,29 +72,15 @@ fun CommonTopBar(
                     )
                 )
         ) {
-            // Subtle decorative leaf accent in top-right matching fresh organic theme
-            Canvas(
+            // Layered green leaf artwork on the top-right matching the reference header
+            Image(
+                painter = painterResource(id = R.drawable.bg_header_leaves),
+                contentDescription = null,
+                contentScale = ContentScale.FillHeight,
                 modifier = Modifier
-                    .matchParentSize()
-            ) {
-                val w = size.width
-                val h = size.height
-                val leafPath1 = Path().apply {
-                    moveTo(w * 0.82f, 0f)
-                    quadraticBezierTo(w * 0.90f, h * 0.45f, w, h * 0.35f)
-                    lineTo(w, 0f)
-                    close()
-                }
-                drawPath(path = leafPath1, color = Color(0xFF16A34A).copy(alpha = 0.08f))
-
-                val leafPath2 = Path().apply {
-                    moveTo(w * 0.90f, 0f)
-                    quadraticBezierTo(w * 0.94f, h * 0.68f, w, h * 0.60f)
-                    lineTo(w, 0f)
-                    close()
-                }
-                drawPath(path = leafPath2, color = Color(0xFF016B3A).copy(alpha = 0.06f))
-            }
+                    .align(Alignment.TopEnd)
+                    .height(92.dp)
+            )
 
             Row(
                 modifier = Modifier
@@ -107,23 +90,15 @@ fun CommonTopBar(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                // Left: Official Logo + Freshness Tagline + Location Row
+                // Left: Official Logo + Location Row (no tagline)
                 Column(
                     verticalArrangement = Arrangement.Center
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.logo_header),
                         contentDescription = "Baniachong Mart",
-                        modifier = Modifier.height(29.dp),
+                        modifier = Modifier.height(31.dp),
                         contentScale = ContentScale.Fit
-                    )
-
-                    Text(
-                        text = "Freshness at your doorstep",
-                        fontSize = 10.sp,
-                        fontStyle = FontStyle.Italic,
-                        color = Color(0xFF475569),
-                        modifier = Modifier.padding(start = 34.dp, top = 1.dp)
                     )
 
                     Row(

@@ -1,0 +1,51 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="96dp"
+    android:viewportWidth="180"
+    android:viewportHeight="96">
+
+    <!-- Soft large pale leaf sweeping from top-center-right -->
+    <path
+        android:fillColor="#86EFAC"
+        android:fillAlpha="0.32"
+        android:pathData="M78,0 C90,26 114,44 152,50 C138,24 114,8 78,0 Z" />
+
+    <!-- Main translucent emerald leaf arching across top right -->
+    <path
+        android:fillColor="#4ADE80"
+        android:fillAlpha="0.34"
+        android:pathData="M118,0 C112,26 122,52 150,66 C168,46 176,22 178,0 Z" />
+    <path
+        android:strokeColor="#16A34A"
+        android:strokeAlpha="0.28"
+        android:strokeWidth="1.2"
+        android:pathData="M148,64 C144,42 146,20 156,2" />
+
+    <!-- Rich darker leaf tip overlapping at right edge -->
+    <path
+        android:fillColor="#16A34A"
+        android:fillAlpha="0.28"
+        android:pathData="M156,16 C144,34 146,60 166,82 C178,64 182,40 180,16 Z" />
+    <path
+        android:strokeColor="#016B3A"
+        android:strokeAlpha="0.30"
+        android:strokeWidth="1"
+        android:pathData="M166,80 C166,58 168,36 176,18" />
+
+    <!-- Small floating leaf near center-right just like reference -->
+    <path
+        android:fillColor="#22C55E"
+        android:fillAlpha="0.48"
+        android:pathData="M88,48 C83,56 85,65 92,70 C97,62 96,53 88,48 Z" />
+    <path
+        android:strokeColor="#016B3A"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="0.9"
+        android:pathData="M91,69 L89,50" />
+
+    <!-- Delicate second floating leaf -->
+    <path
+        android:fillColor="#4ADE80"
+        android:fillAlpha="0.35"
+        android:pathData="M116,44 C112,50 113,58 119,62 C123,56 122,48 116,44 Z" />
+</vector>
