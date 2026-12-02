@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.baniachongmart.app.data.model.Category
+import com.baniachongmart.app.data.repository.AppCache
 import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.ProductRepository
 import com.baniachongmart.app.ui.components.CommonTopBar
@@ -35,8 +36,10 @@ fun CategoriesScreen(
 ) {
     val repository = remember { ProductRepository() }
     val scope = rememberCoroutineScope()
-    var categories by remember { mutableStateOf<List<Category>>(emptyList()) }
-    var isLoading by remember { mutableStateOf(true) }
+    val syncedCategories by AppCache.categoriesFlow.collectAsState()
+    var localCategories by remember { mutableStateOf<List<Category>>(AppCache.categories ?: emptyList()) }
+    val categories = if (syncedCategories.isNotEmpty()) syncedCategories else localCategories
+    var isLoading by remember { mutableStateOf(categories.isEmpty()) }
     var isRefreshing by remember { mutableStateOf(false) }
 
     val cartItems by CartRepository.cartItems.collectAsState()
@@ -44,9 +47,9 @@ fun CategoriesScreen(
 
     val loadCategories: (Boolean) -> Unit = { forceRefresh ->
         scope.launch {
-            if (forceRefresh) isRefreshing = true else isLoading = true
+            if (forceRefresh) isRefreshing = true else if (categories.isEmpty()) isLoading = true
             val res = repository.getCategories(forceRefresh = forceRefresh)
-            categories = res.getOrDefault(emptyList())
+            localCategories = res.getOrDefault(emptyList())
             isLoading = false
             isRefreshing = false
         }

@@ -15,7 +15,8 @@ interface WooCommerceStoreApi {
         @Query("category") categoryId: Int? = null,
         @Query("search") search: String? = null,
         @Query("featured") featured: Boolean? = null,
-        @Query("slug") slug: String? = null
+        @Query("slug") slug: String? = null,
+        @Query("_cb") cacheBust: Long? = null
     ): List<Product>
 
     @GET("products/{id}")
@@ -25,6 +26,9 @@ interface WooCommerceStoreApi {
 
     @GET("products/categories")
     suspend fun getCategories(
-        @Query("per_page") perPage: Int = 100
+        @Query("per_page") perPage: Int = 100,
+        @Query("page") page: Int = 1,
+        @Query("hide_empty") hideEmpty: Boolean = false,
+        @Query("_cb") cacheBust: Long? = null
     ): List<Category>
 }

@@ -62,6 +62,13 @@ class HomeViewModel(
     private var searchJob: Job? = null
 
     init {
+        viewModelScope.launch {
+            AppCache.categoriesFlow.collect { syncedCats ->
+                if (syncedCats.isNotEmpty() && _uiState.value.categories != syncedCats) {
+                    _uiState.value = _uiState.value.copy(categories = syncedCats)
+                }
+            }
+        }
         if (initialCachedGroups == null || initialCachedCategories == null) {
             loadInitialData()
         }
@@ -77,36 +84,54 @@ class HomeViewModel(
 
         // For the home screen "সব পণ্য" sections, take active categories with products
         val featuredCategories = allCategories.filter { it.count > 0 }
+        val preloadedAll = AppCache.allPublishedProducts
 
-        val categoryProductsList = coroutineScope {
-            featuredCategories.map { category ->
-                async {
-                    val res = repository.getProducts(categoryId = category.id, perPage = 20, forceRefresh = forceRefresh)
-                    val rawProds = res.getOrDefault(emptyList())
-
-                    // Filter to ensure strict category fidelity
-                    val categoryProds = if (category.id == 66) {
-                        rawProds.filter { p -> !p.categories.any { it.id == 62 } }
-                    } else {
-                        rawProds
-                    }
-
-                    // Pick random products strictly from this category's own products
-                    val selectedProds = if (categoryProds.size > 2) {
-                        categoryProds.shuffled().take(2)
-                    } else if (categoryProds.isNotEmpty()) {
-                        categoryProds
-                    } else {
-                        val fallback = MockDataProvider.fallbackProducts
-                            .filter { p -> p.categories.any { it.id == category.id } }
-                        if (fallback.isNotEmpty()) fallback.shuffled().take(2) else emptyList()
-                    }
-
-                    if (selectedProds.isNotEmpty()) {
-                        CategoryWithProducts(category = category, products = selectedProds)
-                    } else null
+        val categoryProductsList = if (!preloadedAll.isNullOrEmpty()) {
+            featuredCategories.mapNotNull { category ->
+                val rawProds = preloadedAll.filter { p -> p.categories.any { it.id == category.id } }
+                val categoryProds = if (category.id == 66) {
+                    rawProds.filter { p -> !p.categories.any { it.id == 62 } }
+                } else {
+                    rawProds
                 }
-            }.awaitAll().filterNotNull()
+                val selectedProds = if (categoryProds.size > 2) {
+                    categoryProds.shuffled().take(2)
+                } else {
+                    categoryProds
+                }
+                if (selectedProds.isNotEmpty()) {
+                    CategoryWithProducts(category = category, products = selectedProds)
+                } else null
+            }
+        } else {
+            coroutineScope {
+                featuredCategories.map { category ->
+                    async {
+                        val res = repository.getProducts(categoryId = category.id, perPage = 20, forceRefresh = forceRefresh)
+                        val rawProds = res.getOrDefault(emptyList())
+
+                        val categoryProds = if (category.id == 66) {
+                            rawProds.filter { p -> !p.categories.any { it.id == 62 } }
+                        } else {
+                            rawProds
+                        }
+
+                        val selectedProds = if (categoryProds.size > 2) {
+                            categoryProds.shuffled().take(2)
+                        } else if (categoryProds.isNotEmpty()) {
+                            categoryProds
+                        } else {
+                            val fallback = MockDataProvider.fallbackProducts
+                                .filter { p -> p.categories.any { it.id == category.id } }
+                            if (fallback.isNotEmpty()) fallback.shuffled().take(2) else emptyList()
+                        }
+
+                        if (selectedProds.isNotEmpty()) {
+                            CategoryWithProducts(category = category, products = selectedProds)
+                        } else null
+                    }
+                }.awaitAll().filterNotNull()
+            }
         }
 
         AppCache.homeFeaturedGroups = categoryProductsList

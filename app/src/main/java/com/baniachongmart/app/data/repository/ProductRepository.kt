@@ -9,6 +9,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 /**
@@ -16,10 +19,25 @@ import kotlinx.coroutines.withContext
  */
 object AppCache {
     var categories: List<Category>? = null
+    var allPublishedProducts: List<Product>? = null
     val productsByCategory = mutableMapOf<String, List<Product>>()
     val productDetails = mutableMapOf<Int, Product>()
     val productVariations = mutableMapOf<Int, List<ProductVariationDetails>>()
     var homeFeaturedGroups: List<Any>? = null // CategoryWithProducts list cache
+
+    private val _categoriesFlow = MutableStateFlow<List<Category>>(emptyList())
+    val categoriesFlow: StateFlow<List<Category>> = _categoriesFlow.asStateFlow()
+
+    fun publishCategories(list: List<Category>) {
+        categories = list
+        _categoriesFlow.value = list
+    }
+
+    fun clearProductCaches() {
+        productsByCategory.clear()
+        homeFeaturedGroups = null
+        allPublishedProducts = null
+    }
 }
 
 class ProductRepository {
@@ -38,11 +56,13 @@ class ProductRepository {
         }
 
         try {
+            val cb = if (forceRefresh) System.currentTimeMillis() else null
             val rawResponse = RetrofitClient.api.getProducts(
                 page = page,
                 perPage = perPage,
                 categoryId = categoryId,
-                search = searchQuery
+                search = searchQuery,
+                cacheBust = cb
             )
             val response = rawResponse.filter { !it.isExcludedProduct() }
             if (response.isNotEmpty()) {
@@ -109,11 +129,13 @@ class ProductRepository {
         var hasMore = true
 
         try {
+            val cb = if (forceRefresh) System.currentTimeMillis() else null
             while (hasMore) {
                 val rawPageResponse = RetrofitClient.api.getProducts(
                     page = page,
                     perPage = pageSize,
-                    categoryId = categoryId
+                    categoryId = categoryId,
+                    cacheBust = cb
                 )
                 val pageResponse = rawPageResponse.filter { !it.isExcludedProduct() }
 
@@ -169,30 +191,69 @@ class ProductRepository {
             return@withContext Result.success(AppCache.categories!!)
         }
 
+        if (forceRefresh) {
+            AppCache.clearProductCaches()
+        }
+
+        val cb = if (forceRefresh) System.currentTimeMillis() else null
+
         try {
-            val response = RetrofitClient.api.getCategories(perPage = 100)
-            if (response.isNotEmpty()) {
-                val publishedProducts = fetchAllPublishedProductsSafe()
-                val resultList = if (publishedProducts != null) {
-                    val publishedCounts = mutableMapOf<Int, Int>()
-                    publishedProducts.forEach { product ->
-                        AppCache.productDetails[product.id] = product
-                        product.categories.forEach { catRef ->
-                            publishedCounts[catRef.id] = (publishedCounts[catRef.id] ?: 0) + 1
+            // Paginate ALL categories (with hide_empty=false so out-of-sync WP term counts don't drop categories)
+            val allRawCategories = mutableListOf<Category>()
+            val seenCatIds = mutableSetOf<Int>()
+            var catPage = 1
+            while (catPage <= 5) {
+                val pageCats = RetrofitClient.api.getCategories(
+                    perPage = 100,
+                    page = catPage,
+                    hideEmpty = false,
+                    cacheBust = cb
+                )
+                if (pageCats.isEmpty()) break
+                pageCats.filter { seenCatIds.add(it.id) }.forEach { allRawCategories.add(it) }
+                if (pageCats.size < 100) break
+                catPage++
+            }
+
+            val publishedProducts = fetchAllPublishedProductsSafe(cacheBust = cb)
+
+            val resultList = if (publishedProducts != null) {
+                val publishedCounts = mutableMapOf<Int, Int>()
+                val refLookup = mutableMapOf<Int, Category>()
+
+                publishedProducts.forEach { product ->
+                    AppCache.productDetails[product.id] = product
+                    product.categories.forEach { catRef ->
+                        publishedCounts[catRef.id] = (publishedCounts[catRef.id] ?: 0) + 1
+                        if (!seenCatIds.contains(catRef.id) && !refLookup.containsKey(catRef.id)) {
+                            refLookup[catRef.id] = Category(
+                                id = catRef.id,
+                                name = catRef.name,
+                                slug = catRef.slug,
+                                count = 0
+                            )
                         }
                     }
-                    response.map { cat ->
-                        cat.copy(count = publishedCounts[cat.id] ?: 0)
-                    }.filter { it.count > 0 }.sortedByDescending { it.count }
-                } else {
-                    val activeCategories = response.filter { it.count > 0 }.sortedByDescending { it.count }
-                    if (activeCategories.isNotEmpty()) activeCategories else response
                 }
 
-                AppCache.categories = resultList
+                AppCache.allPublishedProducts = publishedProducts
+
+                val merged = allRawCategories + refLookup.values
+                merged.map { cat ->
+                    cat.copy(count = publishedCounts[cat.id] ?: 0)
+                }.filter { it.count > 0 }.sortedByDescending { it.count }
+            } else if (allRawCategories.isNotEmpty()) {
+                val activeCategories = allRawCategories.filter { it.count > 0 }.sortedByDescending { it.count }
+                if (activeCategories.isNotEmpty()) activeCategories else allRawCategories
+            } else {
+                emptyList()
+            }
+
+            if (resultList.isNotEmpty()) {
+                AppCache.publishCategories(resultList)
                 Result.success(resultList)
             } else {
-                AppCache.categories = MockDataProvider.fallbackCategories
+                AppCache.publishCategories(MockDataProvider.fallbackCategories)
                 Result.success(MockDataProvider.fallbackCategories)
             }
         } catch (e: Exception) {
@@ -205,14 +266,18 @@ class ProductRepository {
         }
     }
 
-    private suspend fun fetchAllPublishedProductsSafe(): List<Product>? {
+    private suspend fun fetchAllPublishedProductsSafe(cacheBust: Long? = null): List<Product>? {
         return try {
             val allProducts = mutableListOf<Product>()
             val seenIds = mutableSetOf<Int>()
             var page = 1
             val pageSize = 100
-            while (page <= 15) {
-                val pageResponse = RetrofitClient.api.getProducts(page = page, perPage = pageSize)
+            while (page <= 20) {
+                val pageResponse = RetrofitClient.api.getProducts(
+                    page = page,
+                    perPage = pageSize,
+                    cacheBust = cacheBust
+                )
                 if (pageResponse.isEmpty()) break
                 pageResponse
                     .filter { !it.isExcludedProduct() && seenIds.add(it.id) }

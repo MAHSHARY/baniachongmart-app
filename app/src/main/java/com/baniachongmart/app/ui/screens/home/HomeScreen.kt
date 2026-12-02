@@ -21,6 +21,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.baniachongmart.app.BuildConfig
+import com.baniachongmart.app.R
 import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.util.AppUpdateManager
 import com.baniachongmart.app.ui.components.*
@@ -172,46 +173,34 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         LazyRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             contentPadding = PaddingValues(horizontal = 2.dp)
                         ) {
-                            // "সব পণ্য" (Shob Ponno) chip
+                            // "সব পণ্য" (Shob Ponno) with custom All Products icon
                             item {
                                 val isSelected = uiState.selectedCategory == null
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(if (isSelected) GreenPrimary else Surface)
-                                        .clickable { viewModel.filterByCategory(null) }
-                                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = "সব পণ্য",
-                                        color = if (isSelected) Color.White else TextPrimary,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        fontSize = 13.5.sp
-                                    )
-                                }
+                                HomeCategoryIconChip(
+                                    title = "সব পণ্য",
+                                    iconSpec = CategoryIconSpec(
+                                        iconRes = R.drawable.ic_cat_all,
+                                        containerColor = GreenContainer
+                                    ),
+                                    isSelected = isSelected,
+                                    onClick = { viewModel.filterByCategory(null) }
+                                )
                             }
 
-                            items(uiState.categories) { category ->
+                            items(uiState.categories, key = { it.id }) { category ->
                                 val isSelected = uiState.selectedCategory?.id == category.id
-                                Box(
-                                    modifier = Modifier
-                                        .clip(RoundedCornerShape(6.dp))
-                                        .background(if (isSelected) GreenPrimary else Surface)
-                                        .clickable { viewModel.filterByCategory(category) }
-                                        .padding(horizontal = 14.dp, vertical = 9.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = category.cleanName,
-                                        color = if (isSelected) Color.White else TextPrimary,
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.5.sp
-                                    )
+                                val iconSpec = remember(category.id, category.slug, category.cleanName) {
+                                    CategoryIconProvider.resolve(category.slug, category.cleanName)
                                 }
+                                HomeCategoryIconChip(
+                                    title = category.cleanName,
+                                    iconSpec = iconSpec,
+                                    isSelected = isSelected,
+                                    onClick = { viewModel.filterByCategory(category) }
+                                )
                             }
                         }
                     }
