@@ -184,6 +184,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(10.dp))
 
                         LazyRow(
+                            modifier = Modifier.height(104.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                             contentPadding = PaddingValues(horizontal = 2.dp)
                         ) {

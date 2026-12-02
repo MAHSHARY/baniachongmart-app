@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -135,78 +136,67 @@ fun GreenCurvedHeader(
 }
 
 /**
- * Translucent bottom mint waves & corner leaf artwork matching the reference screens above Bottom Nav.
+ * Translucent bottom mint waves & botanical corner leaf clusters matching the reference screens above Bottom Nav.
  */
 @Composable
 fun BottomMintWaveBackdrop(modifier: Modifier = Modifier) {
-    Canvas(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .height(92.dp)
     ) {
-        val w = size.width
-        val h = size.height
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            val w = size.width
+            val h = size.height
 
-        // Soft back mint wave
-        val backWave = Path().apply {
-            moveTo(0f, h * 0.55f)
-            cubicTo(
-                w * 0.22f, h * 0.15f,
-                w * 0.52f, h * 0.78f,
-                w, h * 0.32f
-            )
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
-        }
-        drawPath(backWave, color = Color(0xFFDDF3E5).copy(alpha = 0.7f))
+            // Soft back mint wave
+            val backWave = Path().apply {
+                moveTo(0f, h * 0.52f)
+                cubicTo(
+                    w * 0.24f, h * 0.14f,
+                    w * 0.54f, h * 0.78f,
+                    w, h * 0.30f
+                )
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(backWave, color = Color(0xFFD9F2E3).copy(alpha = 0.78f))
 
-        // Foreground pale mint wave
-        val frontWave = Path().apply {
-            moveTo(0f, h * 0.75f)
-            cubicTo(
-                w * 0.35f, h * 0.42f,
-                w * 0.72f, h * 0.92f,
-                w, h * 0.52f
-            )
-            lineTo(w, h)
-            lineTo(0f, h)
-            close()
+            // Foreground pale mint wave
+            val frontWave = Path().apply {
+                moveTo(0f, h * 0.74f)
+                cubicTo(
+                    w * 0.36f, h * 0.40f,
+                    w * 0.72f, h * 0.90f,
+                    w, h * 0.48f
+                )
+                lineTo(w, h)
+                lineTo(0f, h)
+                close()
+            }
+            drawPath(frontWave, color = Color(0xFFEAF7EE).copy(alpha = 0.94f))
         }
-        drawPath(frontWave, color = Color(0xFFEAF7EE).copy(alpha = 0.9f))
 
-        // Left decorative leaf pair
-        val leftLeaf1 = Path().apply {
-            moveTo(0f, h * 0.30f)
-            cubicTo(w * 0.08f, h * 0.42f, w * 0.12f, h * 0.68f, w * 0.07f, h * 0.95f)
-            cubicTo(w * 0.01f, h * 0.75f, 0f, h * 0.52f, 0f, h * 0.30f)
-            close()
-        }
-        drawPath(leftLeaf1, color = Color(0xFF84CC16).copy(alpha = 0.62f))
+        // Botanical leaf cluster on bottom-left
+        Image(
+            painter = painterResource(id = R.drawable.bg_bottom_corner_leaves),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .size(width = 104.dp, height = 74.dp)
+        )
 
-        val leftLeaf2 = Path().apply {
-            moveTo(w * 0.04f, h * 0.96f)
-            cubicTo(w * 0.09f, h * 0.68f, w * 0.16f, h * 0.58f, w * 0.19f, h * 0.76f)
-            cubicTo(w * 0.15f, h * 0.90f, w * 0.09f, h * 0.96f, w * 0.04f, h * 0.96f)
-            close()
-        }
-        drawPath(leftLeaf2, color = Color(0xFF4ADE80).copy(alpha = 0.58f))
-
-        // Right decorative leaf pair
-        val rightLeaf1 = Path().apply {
-            moveTo(w, h * 0.25f)
-            cubicTo(w * 0.90f, h * 0.36f, w * 0.87f, h * 0.65f, w * 0.92f, h * 0.95f)
-            cubicTo(w * 0.98f, h * 0.78f, w, h * 0.50f, w, h * 0.25f)
-            close()
-        }
-        drawPath(rightLeaf1, color = Color(0xFF22C55E).copy(alpha = 0.55f))
-
-        val rightLeaf2 = Path().apply {
-            moveTo(w * 0.94f, h * 0.96f)
-            cubicTo(w * 0.89f, h * 0.66f, w * 0.82f, h * 0.56f, w * 0.79f, h * 0.74f)
-            cubicTo(w * 0.84f, h * 0.90f, w * 0.89f, h * 0.96f, w * 0.94f, h * 0.96f)
-            close()
-        }
-        drawPath(rightLeaf2, color = Color(0xFF84CC16).copy(alpha = 0.65f))
+        // Mirrored botanical leaf cluster on bottom-right
+        Image(
+            painter = painterResource(id = R.drawable.bg_bottom_corner_leaves),
+            contentDescription = null,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .size(width = 104.dp, height = 74.dp)
+                .graphicsLayer { scaleX = -1f }
+        )
     }
 }

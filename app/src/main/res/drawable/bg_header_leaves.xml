@@ -1,57 +1,122 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="190dp"
-    android:height="100dp"
-    android:viewportWidth="190"
-    android:viewportHeight="100">
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="220dp"
+    android:height="112dp"
+    android:viewportWidth="220"
+    android:viewportHeight="112">
 
-    <!-- Soft top-right leaf wash -->
+    <!-- Soft luminous pale-green wash leaf behind -->
     <path
-        android:fillColor="#A7F3D0"
-        android:fillAlpha="0.40"
-        android:pathData="M78,0 C94,28 122,46 164,52 C148,22 118,6 78,0 Z" />
+        android:fillAlpha="0.38"
+        android:pathData="M96,0 C112,30 140,48 186,54 C168,22 136,4 96,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="100"
+                android:startY="4"
+                android:endX="184"
+                android:endY="52"
+                android:type="linear">
+                <item android:offset="0" android:color="#BBF7D0" />
+                <item android:offset="1" android:color="#4ADE80" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Fresh bright emerald leaf arching across top right -->
+    <!-- Main arching sunlit leaf across top-right -->
     <path
-        android:fillColor="#4ADE80"
-        android:fillAlpha="0.48"
-        android:pathData="M116,0 C110,28 124,56 154,68 C174,48 184,24 186,0 Z" />
+        android:fillAlpha="0.62"
+        android:pathData="M132,0 C124,30 138,60 174,74 C196,54 208,26 212,0 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="130"
+                android:startY="2"
+                android:endX="204"
+                android:endY="68"
+                android:type="linear">
+                <item android:offset="0" android:color="#86EFAC" />
+                <item android:offset="0.55" android:color="#4ADE80" />
+                <item android:offset="1" android:color="#16A34A" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
         android:strokeColor="#15803D"
-        android:strokeAlpha="0.35"
+        android:strokeAlpha="0.38"
         android:strokeWidth="1.2"
-        android:pathData="M152,65 C148,42 150,20 160,2" />
+        android:strokeLineCap="round"
+        android:pathData="M172,71 C166,46 168,20 178,1" />
+    <path
+        android:strokeColor="#15803D"
+        android:strokeAlpha="0.22"
+        android:strokeWidth="0.8"
+        android:pathData="M168,48 L148,38 M168,32 L150,20 M170,42 L192,34" />
 
-    <!-- Deep vibrant green leaf on right edge -->
+    <!-- Deep rich emerald leaf curving down the right edge -->
     <path
-        android:fillColor="#16A34A"
-        android:fillAlpha="0.42"
-        android:pathData="M162,14 C148,34 150,64 174,88 C186,68 192,40 190,14 Z" />
+        android:fillAlpha="0.68"
+        android:pathData="M186,10 C168,34 170,70 198,98 C214,76 222,42 220,10 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="178"
+                android:startY="16"
+                android:endX="216"
+                android:endY="94"
+                android:type="linear">
+                <item android:offset="0" android:color="#22C55E" />
+                <item android:offset="1" android:color="#065F46" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:strokeColor="#065F46"
-        android:strokeAlpha="0.40"
+        android:strokeColor="#DCFCE7"
+        android:strokeAlpha="0.55"
         android:strokeWidth="1.1"
-        android:pathData="M174,85 C172,62 175,36 184,16" />
+        android:strokeLineCap="round"
+        android:pathData="M198,94 C196,68 199,38 210,13" />
 
-    <!-- Mid crisp lime leaf tip near cart button -->
+    <!-- Crisp floating leaf near center-right (signature detail from reference) -->
     <path
-        android:fillColor="#22C55E"
-        android:fillAlpha="0.58"
-        android:pathData="M90,46 C84,56 86,67 95,73 C101,63 100,52 90,46 Z" />
+        android:fillAlpha="0.85"
+        android:pathData="M104,50 C96,62 98,74 109,81 C117,70 116,57 104,50 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="102"
+                android:startY="50"
+                android:endX="112"
+                android:endY="80"
+                android:type="linear">
+                <item android:offset="0" android:color="#84CC16" />
+                <item android:offset="1" android:color="#15803D" />
+            </gradient>
+        </aapt:attr>
+    </path>
     <path
-        android:strokeColor="#065F46"
-        android:strokeAlpha="0.50"
-        android:strokeWidth="1.0"
-        android:pathData="M94,71 L91,48" />
+        android:strokeColor="#DCFCE7"
+        android:strokeAlpha="0.65"
+        android:strokeWidth="0.95"
+        android:strokeLineCap="round"
+        android:pathData="M108,79 L104,52" />
 
-    <!-- Right-side lower floating leaf -->
+    <!-- Lower right small leaf tip -->
     <path
-        android:fillColor="#22C55E"
-        android:fillAlpha="0.52"
-        android:pathData="M178,76 C172,82 174,90 182,95 C188,88 187,80 178,76 Z" />
+        android:fillAlpha="0.72"
+        android:pathData="M206,84 C198,92 200,102 210,108 C218,100 217,90 206,84 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:startX="204"
+                android:startY="84"
+                android:endX="214"
+                android:endY="108"
+                android:type="linear">
+                <item android:offset="0" android:color="#4ADE80" />
+                <item android:offset="1" android:color="#15803D" />
+            </gradient>
+        </aapt:attr>
+    </path>
 
-    <!-- Small delicate floating leaf -->
+    <!-- Soft secondary accent leaf -->
     <path
         android:fillColor="#4ADE80"
-        android:fillAlpha="0.44"
-        android:pathData="M124,45 C119,52 121,60 128,65 C133,58 131,49 124,45 Z" />
+        android:fillAlpha="0.46"
+        android:pathData="M142,49 C136,57 138,67 146,72 C152,64 150,54 142,49 Z" />
 </vector>

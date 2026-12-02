@@ -107,6 +107,7 @@ fun HomeCategoryIconChip(
     Column(
         modifier = modifier
             .width(74.dp)
+            .height(104.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable { onClick() }
             .padding(vertical = 4.dp, horizontal = 2.dp),
