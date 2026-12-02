@@ -190,6 +190,23 @@ class ProductRepository {
         }
     }
 
+    suspend fun getProductBySlug(slug: String): Result<Product> = withContext(Dispatchers.IO) {
+        try {
+            val cleanSlug = slug.trim()
+            if (cleanSlug.isBlank()) return@withContext Result.failure(IllegalArgumentException("Empty slug"))
+            val res = RetrofitClient.api.getProducts(slug = cleanSlug, perPage = 1)
+            val product = res.firstOrNull { !it.isExcludedProduct() }
+            if (product != null) {
+                AppCache.productDetails[product.id] = product
+                Result.success(product)
+            } else {
+                Result.failure(NoSuchElementException("পণ্য পাওয়া যায়নি"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     suspend fun getProductDetails(id: Int, forceRefresh: Boolean = false): Result<Product> = withContext(Dispatchers.IO) {
         if (id == 4816 || id == 4819) {
             return@withContext Result.failure(IllegalArgumentException("পণ্যটি উপলব্ধ নয়"))

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.webkit.CookieManager
 import com.baniachongmart.app.BaniachongMartApp
+import com.baniachongmart.app.data.model.CartItem
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.Dispatchers
@@ -27,7 +28,8 @@ data class OrderRecord(
     val rawOrderId: String = "",
     val orderKey: String = "",
     val billingEmail: String = "",
-    val statusRaw: String = ""
+    val statusRaw: String = "",
+    val items: List<CartItem> = emptyList()
 )
 
 object PreferenceManager {
@@ -85,8 +87,11 @@ object PreferenceManager {
         if (!ordersJson.isNullOrBlank()) {
             try {
                 val type = object : TypeToken<List<OrderRecord>>() {}.type
-                val list: List<OrderRecord> = gson.fromJson(ordersJson, type) ?: emptyList()
-                _orderHistory.value = list
+                val rawList: List<OrderRecord> = gson.fromJson(ordersJson, type) ?: emptyList()
+                @Suppress("USELESS_ELVIS")
+                _orderHistory.value = rawList.map { rec ->
+                    if (rec.items == null) rec.copy(items = emptyList()) else rec
+                }
             } catch (_: Exception) {
                 _orderHistory.value = emptyList()
             }

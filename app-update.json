@@ -1,8 +1,8 @@
 {
-  "versionCode": 17,
-  "versionName": "1.3.4",
+  "versionCode": 18,
+  "versionName": "1.4.0",
   "apkUrl": "https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk",
-  "title": "নতুন সংস্করণ ১.৩.৪ উপলব্ধ!",
-  "releaseNotes": "• GitHub থেকে সরাসরি ইন-অ্যাপ আপডেট চেক ও ডাউনলোড সুবিধা\n• WordPress ডাইনামিক হোম ব্যানার ও ক্লিকেবল ক্যাটাগরি\n• স্থায়ী কার্ট সেভ, অটো-সার্চ ও Play Store নিরাপত্তা আপডেট",
+  "title": "নতুন সংস্করণ ১.৪.০ উপলব্ধ!",
+  "releaseNotes": "• আমার অর্ডারসমূহ থেকে ১-ট্যাপ 'আবার অর্ডার করুন' (Quick Re-order)\n• ক্যাটাগরি পেজে দাম ও অফার অনুযায়ী Sort ও Filter সুবিধা\n• পণ্যের পেজে একাধিক ছবি সোয়াইপ গ্যালারি ও সম্পর্কিত আরও পণ্য\n• শেয়ার করা প্রোডাক্ট/ক্যাটাগরি লিংক সরাসরি অ্যাপে খোলার Deep Linking সাপোর্ট",
   "forceUpdate": false
 }

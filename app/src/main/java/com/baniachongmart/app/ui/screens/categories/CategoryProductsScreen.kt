@@ -1,11 +1,14 @@
 package com.baniachongmart.app.ui.screens.categories
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -35,9 +38,18 @@ import com.baniachongmart.app.ui.components.PullToRefreshWrapper
 import com.baniachongmart.app.ui.theme.AmberSecondary
 import com.baniachongmart.app.ui.theme.Background
 import com.baniachongmart.app.ui.theme.GreenPrimary
+import com.baniachongmart.app.ui.theme.Surface
 import com.baniachongmart.app.ui.theme.TextPrimary
 import com.baniachongmart.app.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
+
+enum class CategorySortOption(val label: String) {
+    DEFAULT("সবগুলো"),
+    PRICE_LOW("কম দাম"),
+    PRICE_HIGH("বেশি দাম"),
+    ON_SALE("অফার"),
+    IN_STOCK("স্টকে আছে")
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +67,17 @@ fun CategoryProductsScreen(
     var isLoading by remember { mutableStateOf(true) }
     var isRefreshing by remember { mutableStateOf(false) }
     var isLoadingMore by remember { mutableStateOf(false) }
+    var selectedSort by remember { mutableStateOf(CategorySortOption.DEFAULT) }
+
+    val displayedProducts = remember(products, selectedSort) {
+        when (selectedSort) {
+            CategorySortOption.DEFAULT -> products
+            CategorySortOption.PRICE_LOW -> products.sortedBy { it.minPrice }
+            CategorySortOption.PRICE_HIGH -> products.sortedByDescending { it.minPrice }
+            CategorySortOption.ON_SALE -> products.filter { it.onSale }
+            CategorySortOption.IN_STOCK -> products.filter { it.isInStock }
+        }
+    }
 
     val wishlistIds by PreferenceManager.wishlistIds.collectAsState()
 
@@ -276,7 +299,7 @@ fun CategoryProductsScreen(
                                     "সকল পণ্য (${products.size} টি... লোড হচ্ছে)"
                                 }
                             } else {
-                                "সকল পণ্য (${products.size} টি)"
+                                "সকল পণ্য (${displayedProducts.size} টি)"
                             }
                             Text(
                                 text = countText,
@@ -287,13 +310,57 @@ fun CategoryProductsScreen(
                         }
                     }
 
+                    // 2.5 Sort & Filter Chips
+                    item(span = { GridItemSpan(2) }) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            contentPadding = PaddingValues(vertical = 2.dp)
+                        ) {
+                            items(CategorySortOption.entries) { option ->
+                                val isSelected = selectedSort == option
+                                Box(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(20.dp))
+                                        .background(if (isSelected) GreenPrimary else Surface)
+                                        .clickable { selectedSort = option }
+                                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = option.label,
+                                        fontSize = 12.sp,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (isSelected) Color.White else TextPrimary
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     // 3. Category Products
-                    items(products, key = { it.id }) { product ->
-                        ProductCard(
-                            product = product,
-                            onClick = { onProductClick(product.id) },
-                            onAddToCart = { CartRepository.addToCart(product) }
-                        )
+                    if (displayedProducts.isEmpty()) {
+                        item(span = { GridItemSpan(2) }) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(140.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "এই ফিল্টারে কোনো পণ্য পাওয়া যায়নি!",
+                                    color = TextSecondary,
+                                    fontSize = 14.sp
+                                )
+                            }
+                        }
+                    } else {
+                        items(displayedProducts, key = { it.id }) { product ->
+                            ProductCard(
+                                product = product,
+                                onClick = { onProductClick(product.id) },
+                                onAddToCart = { CartRepository.addToCart(product) }
+                            )
+                        }
                     }
 
                     // 4. Loading More Footer Indicator

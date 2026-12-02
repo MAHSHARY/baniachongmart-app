@@ -14,7 +14,8 @@ interface WooCommerceStoreApi {
         @Query("page") page: Int = 1,
         @Query("category") categoryId: Int? = null,
         @Query("search") search: String? = null,
-        @Query("featured") featured: Boolean? = null
+        @Query("featured") featured: Boolean? = null,
+        @Query("slug") slug: String? = null
     ): List<Product>
 
     @GET("products/{id}")

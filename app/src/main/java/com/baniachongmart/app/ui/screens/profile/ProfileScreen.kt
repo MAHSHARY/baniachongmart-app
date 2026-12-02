@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import com.baniachongmart.app.BuildConfig
 import com.baniachongmart.app.R
 import com.baniachongmart.app.data.api.ApiConstants
+import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.OrderRecord
 import com.baniachongmart.app.data.repository.PreferenceManager
 import com.baniachongmart.app.data.util.AppUpdateManager
@@ -43,7 +44,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun ProfileScreen(
     onNavigateToWishlist: () -> Unit = {},
-    onNavigateToMyAccount: () -> Unit = {}
+    onNavigateToMyAccount: () -> Unit = {},
+    onNavigateToCart: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
@@ -615,6 +617,20 @@ fun ProfileScreen(
                                                 syncingOrderId = null
                                             }
                                         }
+                                    },
+                                    onReorder = {
+                                        order.items.forEach { cartItem ->
+                                            CartRepository.addToCart(
+                                                product = cartItem.product,
+                                                quantity = cartItem.quantity,
+                                                variation = cartItem.selectedVariation,
+                                                variationId = cartItem.variationId,
+                                                unitPrice = cartItem.unitPrice
+                                            )
+                                        }
+                                        showOrderHistorySheet = false
+                                        Toast.makeText(context, "পণ্যগুলো কার্টে যোগ করা হয়েছে!", Toast.LENGTH_SHORT).show()
+                                        onNavigateToCart()
                                     }
                                 )
                                 if (index < orderHistory.size - 1) {
@@ -633,7 +649,8 @@ fun ProfileScreen(
 fun OrderItemCard(
     order: OrderRecord,
     isRefreshing: Boolean = false,
-    onRefresh: () -> Unit = {}
+    onRefresh: () -> Unit = {},
+    onReorder: () -> Unit = {}
 ) {
     val raw = order.statusRaw.lowercase().trim()
     val (badgeBg, badgeTextColor, statusIcon) = when {
@@ -780,6 +797,30 @@ fun OrderItemCard(
                     fontSize = 14.sp,
                     color = GreenPrimary
                 )
+            }
+
+            if (!order.items.isNullOrEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                OutlinedButton(
+                    onClick = onReorder,
+                    shape = RoundedCornerShape(8.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, GreenPrimary),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = GreenPrimary),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.fillMaxWidth().height(36.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.AddShoppingCart,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "আবার অর্ডার করুন",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
     }

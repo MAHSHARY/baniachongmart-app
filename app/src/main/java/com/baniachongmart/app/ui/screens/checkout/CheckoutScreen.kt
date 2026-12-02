@@ -469,7 +469,8 @@ fun CheckoutScreen(
                                                     rawOrderId = extractedOrderId,
                                                     orderKey = extractedKey,
                                                     billingEmail = capturedEmail,
-                                                    statusRaw = "on-hold"
+                                                    statusRaw = "on-hold",
+                                                    items = currentSnapshotItems.toList()
                                                 )
 
                                                 // 1. First save order with non-zero, accurate values

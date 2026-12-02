@@ -21,6 +21,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.baniachongmart.app.data.repository.CartRepository
+import com.baniachongmart.app.data.repository.ProductRepository
 import com.baniachongmart.app.ui.screens.account.MyAccountScreen
 import com.baniachongmart.app.ui.screens.cart.CartScreen
 import com.baniachongmart.app.ui.screens.categories.CategoriesScreen
@@ -59,10 +60,39 @@ sealed class Screen(val route: String, val titleBn: String, val icon: ImageVecto
 }
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(
+    deepLinkUri: Uri? = null,
+    onDeepLinkConsumed: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+
+    // Resolve shared baniachongmart.com/product/... or /product-category/... links once past Splash
+    LaunchedEffect(deepLinkUri, currentRoute) {
+        if (deepLinkUri != null && currentRoute != null && currentRoute != Screen.Splash.route) {
+            val path = deepLinkUri.path.orEmpty()
+            onDeepLinkConsumed()
+            val repo = ProductRepository()
+
+            val productMatch = Regex("""/product/([^/?#]+)""").find(path)
+            val categoryMatch = Regex("""/product-category/(?:[^/]+/)*([^/?#]+)""").find(path)
+
+            if (productMatch != null) {
+                val slug = Uri.decode(productMatch.groupValues[1])
+                repo.getProductBySlug(slug).getOrNull()?.let { p ->
+                    navController.navigate(Screen.ProductDetail.createRoute(p.id))
+                }
+            } else if (categoryMatch != null) {
+                val catSlug = Uri.decode(categoryMatch.groupValues[1]).lowercase()
+                val categories = repo.getCategories().getOrDefault(emptyList())
+                val matched = categories.find { it.slug.equals(catSlug, ignoreCase = true) }
+                if (matched != null) {
+                    navController.navigate(Screen.CategoryProducts.createRoute(matched.id, matched.cleanName))
+                }
+            }
+        }
+    }
 
     val bottomNavItems = listOf(
         Screen.Home,
@@ -199,6 +229,9 @@ fun AppNavigation() {
                     },
                     onNavigateToMyAccount = {
                         navController.navigate(Screen.MyAccount.route)
+                    },
+                    onNavigateToCart = {
+                        navController.navigate(Screen.Cart.route)
                     }
                 )
             }
@@ -250,7 +283,10 @@ fun AppNavigation() {
                     productId = productId,
                     onBackClick = { navController.popBackStack() },
                     onNavigateToCart = { navController.navigate(Screen.Cart.route) },
-                    onNavigateToCheckout = { navController.navigate(Screen.Checkout.route) }
+                    onNavigateToCheckout = { navController.navigate(Screen.Checkout.route) },
+                    onProductClick = { clickedId ->
+                        navController.navigate(Screen.ProductDetail.createRoute(clickedId))
+                    }
                 )
             }
 

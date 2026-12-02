@@ -1,12 +1,15 @@
 package com.baniachongmart.app.ui.screens.productdetail
 
 import android.content.Intent
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -40,23 +43,26 @@ import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.PreferenceManager
 import com.baniachongmart.app.data.repository.ProductRepository
 import com.baniachongmart.app.ui.components.LoadingSpinner
+import com.baniachongmart.app.ui.components.ProductCard
 import com.baniachongmart.app.ui.components.PullToRefreshWrapper
 import com.baniachongmart.app.ui.theme.*
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun ProductDetailScreen(
     productId: Int,
     onBackClick: () -> Unit,
     onNavigateToCart: () -> Unit,
-    onNavigateToCheckout: () -> Unit
+    onNavigateToCheckout: () -> Unit,
+    onProductClick: (Int) -> Unit = {}
 ) {
     val repository = remember { ProductRepository() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     var product by remember { mutableStateOf<Product?>(null) }
     var variations by remember { mutableStateOf<List<ProductVariationDetails>>(emptyList()) }
+    var relatedProducts by remember { mutableStateOf<List<Product>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var isRefreshing by remember { mutableStateOf(false) }
     var quantity by remember { mutableIntStateOf(1) }
@@ -103,6 +109,15 @@ fun ProductDetailScreen(
                     variations = emptyList()
                     selectedVariation = null
                     selectedVariationId = null
+                }
+
+                // Load related products from primary category
+                val primaryCatId = p.categories.firstOrNull()?.id
+                if (primaryCatId != null) {
+                    val relRes = repository.getProducts(categoryId = primaryCatId, perPage = 10, forceRefresh = forceRefresh)
+                    relatedProducts = relRes.getOrDefault(emptyList())
+                        .filter { it.id != p.id }
+                        .take(6)
                 }
             }
             isLoading = false
@@ -283,19 +298,70 @@ fun ProductDetailScreen(
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
                 ) {
-                // Product Image
+                // Product Image Gallery (supports multiple images with swipe + indicators)
+                val galleryUrls = remember(item.id, item.images) {
+                    item.images.mapNotNull { it.src.takeIf { s -> s.isNotBlank() } }
+                        .ifEmpty { listOf(item.mainImageUrl) }
+                }
+                val pagerState = rememberPagerState(pageCount = { galleryUrls.size })
+
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(260.dp)
+                        .height(270.dp)
                         .background(Surface)
                 ) {
-                    AsyncImage(
-                        model = item.mainImageUrl,
-                        contentDescription = item.cleanName,
-                        contentScale = ContentScale.Fit,
+                    HorizontalPager(
+                        state = pagerState,
                         modifier = Modifier.fillMaxSize()
-                    )
+                    ) { page ->
+                        AsyncImage(
+                            model = galleryUrls[page],
+                            contentDescription = "${item.cleanName} ${page + 1}",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    if (galleryUrls.size > 1) {
+                        Row(
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 10.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.Black.copy(alpha = 0.25f))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        ) {
+                            repeat(galleryUrls.size) { index ->
+                                val active = pagerState.currentPage == index
+                                Box(
+                                    modifier = Modifier
+                                        .padding(horizontal = 3.dp)
+                                        .size(if (active) 8.dp else 6.dp)
+                                        .clip(CircleShape)
+                                        .background(if (active) Color.White else Color.White.copy(alpha = 0.5f))
+                                )
+                            }
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.BottomEnd)
+                                .padding(10.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.Black.copy(alpha = 0.45f))
+                                .padding(horizontal = 8.dp, vertical = 3.dp)
+                        ) {
+                            Text(
+                                text = "${pagerState.currentPage + 1}/${galleryUrls.size}",
+                                color = Color.White,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
                 }
 
                 Column(
@@ -647,6 +713,44 @@ fun ProductDetailScreen(
                             SpecificationRow(label = "ডেলিভারি চার্জ", value = "বড়বাজার ৪০৳ | বাহিরে ৫০৳")
                             SpecificationRow(label = "মূল্য পরিশোধ", value = "ক্যাশ অন ডেলিভারি (COD) / বিকাশ")
                         }
+                    }
+
+                    // Related Products Horizontal Carousel
+                    if (relatedProducts.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(20.dp))
+
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(width = 4.dp, height = 18.dp)
+                                    .clip(RoundedCornerShape(2.dp))
+                                    .background(AmberSecondary)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = "সম্পর্কিত আরও পণ্য",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = TextPrimary
+                            )
+                        }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            items(relatedProducts, key = { it.id }) { relProduct ->
+                                ProductCard(
+                                    product = relProduct,
+                                    onClick = { onProductClick(relProduct.id) },
+                                    onAddToCart = { CartRepository.addToCart(relProduct) },
+                                    modifier = Modifier.width(160.dp)
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
                     }
                 }
             }
