@@ -20,6 +20,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.baniachongmart.app.BuildConfig
 import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.util.AppUpdateManager
 import com.baniachongmart.app.ui.components.*
@@ -40,23 +41,25 @@ fun HomeScreen(
     val context = LocalContext.current
     val updateInfo by AppUpdateManager.updateState.collectAsState()
 
-    // Background In-App Update Check on app start
+    // Background In-App Update Check on app start (direct flavor only for Play Store policy compliance)
     LaunchedEffect(Unit) {
-        val currentCode = try {
-            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                pInfo.longVersionCode.toInt()
-            } else {
-                @Suppress("DEPRECATION")
-                pInfo.versionCode
+        if (BuildConfig.ENABLE_EXTERNAL_UPDATE) {
+            val currentCode = try {
+                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                    pInfo.longVersionCode.toInt()
+                } else {
+                    @Suppress("DEPRECATION")
+                    pInfo.versionCode
+                }
+            } catch (e: Exception) {
+                2
             }
-        } catch (e: Exception) {
-            2
+            AppUpdateManager.checkForUpdates(currentCode)
         }
-        AppUpdateManager.checkForUpdates(currentCode)
     }
 
-    if (updateInfo != null) {
+    if (BuildConfig.ENABLE_EXTERNAL_UPDATE && updateInfo != null) {
         UpdateDialog(
             updateInfo = updateInfo!!,
             onUpdateClick = {
@@ -111,7 +114,20 @@ fun HomeScreen(
 
                 // Banner
                 item(span = { GridItemSpan(2) }) {
-                    BannerCarousel()
+                    BannerCarousel(
+                        refreshSignal = isRefreshing,
+                        onRemoteBannerClick = { banner ->
+                            val slug = banner.categorySlug
+                            if (!slug.isNullOrBlank()) {
+                                val matchedCat = uiState.categories.find {
+                                    it.slug.equals(slug, ignoreCase = true)
+                                }
+                                if (matchedCat != null) {
+                                    onNavigateToCategory(matchedCat.id, matchedCat.cleanName)
+                                }
+                            }
+                        }
+                    )
                 }
 
                 // Category header & Horizontal Category Chips
@@ -220,7 +236,15 @@ fun HomeScreen(
                         )
                     }
 
-                    if (uiState.searchResults.isEmpty()) {
+                    if (uiState.isSearching) {
+                        item(span = { GridItemSpan(2) }) {
+                            LoadingSpinner(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(180.dp)
+                            )
+                        }
+                    } else if (uiState.searchResults.isEmpty()) {
                         item(span = { GridItemSpan(2) }) {
                             Box(
                                 modifier = Modifier

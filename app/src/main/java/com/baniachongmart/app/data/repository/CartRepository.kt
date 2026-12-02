@@ -1,9 +1,14 @@
 package com.baniachongmart.app.data.repository
 
+import android.content.Context
+import android.content.SharedPreferences
+import com.baniachongmart.app.BaniachongMartApp
 import com.baniachongmart.app.data.model.CartItem
 import com.baniachongmart.app.data.model.OrderCustomerInfo
 import com.baniachongmart.app.data.model.OrderSubmissionResult
 import com.baniachongmart.app.data.model.Product
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,8 +16,38 @@ import kotlin.random.Random
 
 object CartRepository {
 
-    private val _cartItems = MutableStateFlow<List<CartItem>>(emptyList())
+    private const val PREFS_NAME = "baniachong_mart_prefs"
+    private const val KEY_CART_ITEMS = "key_saved_cart_items"
+
+    private val prefs: SharedPreferences? by lazy {
+        try {
+            BaniachongMartApp.instance.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private val gson = Gson()
+
+    private val _cartItems = MutableStateFlow<List<CartItem>>(loadSavedCart())
     val cartItems: StateFlow<List<CartItem>> = _cartItems.asStateFlow()
+
+    private fun loadSavedCart(): List<CartItem> {
+        return try {
+            val json = prefs?.getString(KEY_CART_ITEMS, null) ?: return emptyList()
+            val type = object : TypeToken<List<CartItem>>() {}.type
+            val restored: List<CartItem>? = gson.fromJson(json, type)
+            restored?.filter { it.quantity > 0 } ?: emptyList()
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun persistCart(items: List<CartItem>) {
+        try {
+            prefs?.edit()?.putString(KEY_CART_ITEMS, gson.toJson(items))?.apply()
+        } catch (_: Exception) {}
+    }
 
     fun addToCart(
         product: Product,
@@ -21,6 +56,7 @@ object CartRepository {
         variationId: Int? = null,
         unitPrice: Double? = null
     ) {
+        if (!product.isInStock) return
         val effectivePrice = unitPrice ?: product.displayPrice
         val current = _cartItems.value.toMutableList()
         val index = current.indexOfFirst {
@@ -41,6 +77,7 @@ object CartRepository {
             )
         }
         _cartItems.value = current
+        persistCart(current)
     }
 
     fun updateQuantity(productId: Int, newQuantity: Int, variationId: Int? = null, variation: String? = null) {
@@ -57,19 +94,23 @@ object CartRepository {
                 current[index] = current[index].copy(quantity = newQuantity)
             }
             _cartItems.value = current
+            persistCart(current)
         }
     }
 
     fun removeFromCart(productId: Int, variationId: Int? = null, variation: String? = null) {
-        _cartItems.value = _cartItems.value.filterNot {
+        val updated = _cartItems.value.filterNot {
             it.product.id == productId &&
             (variationId == null || it.variationId == variationId) &&
             (variation == null || it.selectedVariation == variation)
         }
+        _cartItems.value = updated
+        persistCart(updated)
     }
 
     fun clearCart() {
         _cartItems.value = emptyList()
+        persistCart(emptyList())
     }
 
     val subtotal: Double

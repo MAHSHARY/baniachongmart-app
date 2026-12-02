@@ -12,8 +12,8 @@ android {
         applicationId = "com.baniachongmart.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 15
-        versionName = "1.3.2"
+        versionCode = 16
+        versionName = "1.3.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -40,10 +40,23 @@ android {
         }
     }
 
+    flavorDimensions += "store"
+    productFlavors {
+        create("direct") {
+            dimension = "store"
+            buildConfigField("boolean", "ENABLE_EXTERNAL_UPDATE", "true")
+            signingConfig = signingConfigs.getByName("legacy")
+        }
+        create("playstore") {
+            dimension = "store"
+            buildConfigField("boolean", "ENABLE_EXTERNAL_UPDATE", "false")
+            signingConfig = signingConfigs.getByName("release")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("legacy")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -62,6 +75,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     packaging {
         resources {

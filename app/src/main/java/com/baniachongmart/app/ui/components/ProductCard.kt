@@ -68,7 +68,23 @@ fun ProductCard(
                     modifier = Modifier.fillMaxSize()
                 )
 
-                if (product.onSale) {
+                if (!product.isInStock) {
+                    Box(
+                        modifier = Modifier
+                            .padding(6.dp)
+                            .align(Alignment.TopStart)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(Color(0xFF64748B))
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = "স্টক নেই",
+                            color = Color.White,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                } else if (product.onSale) {
                     Box(
                         modifier = Modifier
                             .padding(6.dp)
@@ -157,22 +173,32 @@ fun ProductCard(
                     }
                 }
 
-                // Add to Cart Button (Mart Orange button with white icon, turning Green on add!)
+                // Add to Cart Button (opens detail page if product has variations or is out of stock)
+                val requiresOptionChoice = product.hasPriceRange || product.variations.isNotEmpty()
+                val buttonBg = when {
+                    !product.isInStock -> SurfaceVariant
+                    isAddedJustNow -> GreenPrimary
+                    else -> AmberSecondary
+                }
                 Box(
                     modifier = Modifier
                         .size(34.dp)
                         .clip(RoundedCornerShape(8.dp))
-                        .background(if (isAddedJustNow) GreenPrimary else AmberSecondary)
+                        .background(buttonBg)
                         .clickable {
-                            onAddToCart()
-                            isAddedJustNow = true
+                            if (!product.isInStock || requiresOptionChoice) {
+                                onClick()
+                            } else {
+                                onAddToCart()
+                                isAddedJustNow = true
+                            }
                         },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isAddedJustNow) Icons.Default.Check else Icons.Default.Add,
-                        contentDescription = "Add to Cart",
-                        tint = Color.White,
+                        contentDescription = if (requiresOptionChoice) "Select Options" else "Add to Cart",
+                        tint = if (product.isInStock) Color.White else TextTertiary,
                         modifier = Modifier.size(18.dp)
                     )
                 }

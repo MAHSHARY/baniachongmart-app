@@ -8,9 +8,11 @@ import com.baniachongmart.app.data.repository.AppCache
 import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.MockDataProvider
 import com.baniachongmart.app.data.repository.ProductRepository
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +25,7 @@ data class CategoryWithProducts(
 
 data class HomeUiState(
     val isLoading: Boolean = true,
+    val isSearching: Boolean = false,
     val categories: List<Category> = emptyList(),
     val categoryProducts: List<CategoryWithProducts> = emptyList(),
     val singleCategoryProducts: List<Product> = emptyList(),
@@ -56,8 +59,9 @@ class HomeViewModel(
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
 
+    private var searchJob: Job? = null
+
     init {
-        // If not cached or empty, load initial data
         if (initialCachedGroups == null || initialCachedCategories == null) {
             loadInitialData()
         }
@@ -71,23 +75,17 @@ class HomeViewModel(
         val categoriesResult = repository.getCategories(forceRefresh = forceRefresh)
         val allCategories = categoriesResult.getOrDefault(MockDataProvider.fallbackCategories)
 
-        // Fetch a full batch of products from WooCommerce store to provide a large pool for randomization
-        val allProductsResult = repository.getProducts(perPage = 100, forceRefresh = forceRefresh)
-        val allProducts = allProductsResult.getOrDefault(emptyList()).ifEmpty { MockDataProvider.fallbackProducts }
-
         // For the home screen "সব পণ্য" sections, take active categories with products
         val featuredCategories = allCategories.filter { it.count > 0 }
 
         val categoryProductsList = coroutineScope {
             featuredCategories.map { category ->
                 async {
-                    // Fetch products strictly for this specific category from WooCommerce
                     val res = repository.getProducts(categoryId = category.id, perPage = 20, forceRefresh = forceRefresh)
                     val rawProds = res.getOrDefault(emptyList())
 
                     // Filter to ensure strict category fidelity
                     val categoryProds = if (category.id == 66) {
-                        // Food must never show Restaurant Menu fast-food/burger items
                         rawProds.filter { p -> !p.categories.any { it.id == 62 } }
                     } else {
                         rawProds
@@ -111,7 +109,6 @@ class HomeViewModel(
             }.awaitAll().filterNotNull()
         }
 
-        // Save to AppCache so returning to Home is instantaneous
         AppCache.homeFeaturedGroups = categoryProductsList
 
         _uiState.value = _uiState.value.copy(
@@ -130,20 +127,42 @@ class HomeViewModel(
     }
 
     fun onSearchQueryChanged(query: String) {
-        _uiState.value = _uiState.value.copy(searchQuery = query)
+        searchJob?.cancel()
         if (query.isBlank()) {
-            _uiState.value = _uiState.value.copy(searchResults = emptyList())
+            _uiState.value = _uiState.value.copy(
+                searchQuery = query,
+                searchResults = emptyList(),
+                isSearching = false
+            )
+            return
+        }
+
+        _uiState.value = _uiState.value.copy(
+            searchQuery = query,
+            isSearching = true
+        )
+
+        searchJob = viewModelScope.launch {
+            delay(400)
+            executeSearch(query.trim())
         }
     }
 
     fun performSearch() {
         val query = _uiState.value.searchQuery.trim()
         if (query.isBlank()) return
-        viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            val result = repository.getProducts(searchQuery = query)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _uiState.value = _uiState.value.copy(isSearching = true)
+            executeSearch(query)
+        }
+    }
+
+    private suspend fun executeSearch(query: String) {
+        val result = repository.getProducts(searchQuery = query)
+        if (_uiState.value.searchQuery.trim() == query) {
             _uiState.value = _uiState.value.copy(
-                isLoading = false,
+                isSearching = false,
                 searchResults = result.getOrDefault(emptyList()),
                 selectedCategory = null
             )
@@ -151,7 +170,12 @@ class HomeViewModel(
     }
 
     fun filterByCategory(category: Category?) {
-        _uiState.value = _uiState.value.copy(selectedCategory = category, searchQuery = "")
+        searchJob?.cancel()
+        _uiState.value = _uiState.value.copy(
+            selectedCategory = category,
+            searchQuery = "",
+            isSearching = false
+        )
         if (category == null) {
             return
         }

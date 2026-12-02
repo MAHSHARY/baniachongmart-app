@@ -3,6 +3,7 @@ package com.baniachongmart.app.data.util
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.baniachongmart.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +37,7 @@ object AppUpdateManager {
      * Compares remote versionCode against current local app versionCode.
      */
     suspend fun checkForUpdates(currentVersionCode: Int): AppUpdateInfo? = withContext(Dispatchers.IO) {
+        if (!BuildConfig.ENABLE_EXTERNAL_UPDATE) return@withContext null
         for (urlStr in UPDATE_CHECK_URLS) {
             try {
                 val url = URL(urlStr)
@@ -88,6 +90,7 @@ object AppUpdateManager {
      * Opens direct download/install URL for the new APK
      */
     fun startUpdateDownload(context: Context, apkUrl: String) {
+        if (!BuildConfig.ENABLE_EXTERNAL_UPDATE) return
         try {
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse(apkUrl)).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

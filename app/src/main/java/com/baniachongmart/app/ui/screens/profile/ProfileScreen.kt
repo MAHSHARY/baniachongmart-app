@@ -3,6 +3,7 @@ package com.baniachongmart.app.ui.screens.profile
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,10 +23,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.baniachongmart.app.BuildConfig
+import com.baniachongmart.app.R
 import com.baniachongmart.app.data.api.ApiConstants
 import com.baniachongmart.app.data.repository.OrderRecord
 import com.baniachongmart.app.data.repository.PreferenceManager
@@ -96,19 +101,19 @@ fun ProfileScreen(
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Store Avatar
+            // Store Official Brand Logo
             Box(
                 modifier = Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(GreenContainer),
+                    .size(84.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .background(Color.White),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.Default.Store,
-                    contentDescription = "Store",
-                    tint = GreenDark,
-                    modifier = Modifier.size(44.dp)
+                Image(
+                    painter = painterResource(id = R.drawable.app_logo),
+                    contentDescription = "Baniachong Mart Logo",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize().padding(6.dp)
                 )
             }
 
@@ -420,42 +425,44 @@ fun ProfileScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            OutlinedButton(
-                onClick = {
-                    coroutineScope.launch {
-                        val currentCode = try {
-                            val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                                pInfo.longVersionCode.toInt()
-                            } else {
-                                @Suppress("DEPRECATION")
-                                pInfo.versionCode
+            if (BuildConfig.ENABLE_EXTERNAL_UPDATE) {
+                OutlinedButton(
+                    onClick = {
+                        coroutineScope.launch {
+                            val currentCode = try {
+                                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                                    pInfo.longVersionCode.toInt()
+                                } else {
+                                    @Suppress("DEPRECATION")
+                                    pInfo.versionCode
+                                }
+                            } catch (e: Exception) {
+                                2
                             }
-                        } catch (e: Exception) {
-                            2
+                            val update = AppUpdateManager.checkForUpdates(currentCode)
+                            if (update == null) {
+                                Toast.makeText(context, "আপনার অ্যাপটি সর্বশেষ সংস্করণে আপ-টু-ডেট আছে (v$currentVersionName)", Toast.LENGTH_SHORT).show()
+                            }
                         }
-                        val update = AppUpdateManager.checkForUpdates(currentCode)
-                        if (update == null) {
-                            Toast.makeText(context, "আপনার অ্যাপটি সর্বশেষ সংস্করণে আপ-টু-ডেট আছে (v$currentVersionName)", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                },
-                shape = RoundedCornerShape(8.dp),
-                border = androidx.compose.foundation.BorderStroke(1.dp, OutlineColor),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Default.SystemUpdate,
-                    contentDescription = null,
-                    tint = GreenPrimary,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = "অ্যাপ আপডেট চেক করুন", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            }
+                    },
+                    shape = RoundedCornerShape(8.dp),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, OutlineColor),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.SystemUpdate,
+                        contentDescription = null,
+                        tint = GreenPrimary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(text = "অ্যাপ আপডেট চেক করুন", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                }
 
-            Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(8.dp))
+            }
 
             Text(
                 text = "অ্যাপ সংস্করণ v$currentVersionName • বানিয়াচং মার্ট",
@@ -465,7 +472,7 @@ fun ProfileScreen(
         }
 
         val profileUpdateInfo by AppUpdateManager.updateState.collectAsState()
-        if (profileUpdateInfo != null) {
+        if (BuildConfig.ENABLE_EXTERNAL_UPDATE && profileUpdateInfo != null) {
             UpdateDialog(
                 updateInfo = profileUpdateInfo!!,
                 onUpdateClick = {

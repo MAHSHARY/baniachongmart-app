@@ -204,15 +204,19 @@ fun ProductDetailScreen(
                                     )
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = GreenContainer),
+                            enabled = isItemInStock,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = GreenContainer,
+                                disabledContainerColor = SurfaceVariant
+                            ),
                             shape = RoundedCornerShape(6.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                         ) {
                             Text(
-                                text = "কার্টে রাখুন",
-                                color = GreenDark,
+                                text = if (isItemInStock) "কার্টে রাখুন" else "স্টক নেই",
+                                color = if (isItemInStock) GreenDark else TextTertiary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
@@ -231,14 +235,18 @@ fun ProductDetailScreen(
                                     onNavigateToCheckout()
                                 }
                             },
-                            colors = ButtonDefaults.buttonColors(containerColor = AmberSecondary),
+                            enabled = isItemInStock,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = AmberSecondary,
+                                disabledContainerColor = TextTertiary.copy(alpha = 0.4f)
+                            ),
                             shape = RoundedCornerShape(6.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(48.dp)
                         ) {
                             Text(
-                                text = "এখনই কিনুন",
+                                text = if (isItemInStock) "এখনই কিনুন" else "স্টক শেষ",
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
