@@ -4,7 +4,7 @@
 
 ## ⬇️ সরাসরি অ্যাপ ডাউনলোড (Direct APK Download)
 
-* 👉 **[ডাউনলোড করুন: Baniachong Mart v1.4.4 (APK)](https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk)**
+* 👉 **[ডাউনলোড করুন: Baniachong Mart v1.4.5 (APK)](https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk)**
 * অথবা [Releases পেজ](https://github.com/MAHSHARY/baniachongmart-app/releases) থেকে লেটেস্ট ভার্সন ডাউনলোড করুন।
 
 ---

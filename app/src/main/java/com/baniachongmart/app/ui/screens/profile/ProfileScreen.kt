@@ -36,6 +36,8 @@ import com.baniachongmart.app.data.repository.CartRepository
 import com.baniachongmart.app.data.repository.OrderRecord
 import com.baniachongmart.app.data.repository.PreferenceManager
 import com.baniachongmart.app.data.util.AppUpdateManager
+import com.baniachongmart.app.ui.components.BottomMintWaveBackdrop
+import com.baniachongmart.app.ui.components.GreenCurvedHeader
 import com.baniachongmart.app.ui.components.UpdateDialog
 import com.baniachongmart.app.ui.theme.*
 import kotlinx.coroutines.launch
@@ -87,390 +89,456 @@ fun ProfileScreen(
 
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            TopAppBar(
-                title = { Text(text = "অ্যাকাউন্ট", fontWeight = FontWeight.Bold, color = Color.White) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = GreenPrimary)
-            )
-        },
-        containerColor = Background
+        containerColor = Color.White
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(Color.White)
                 .padding(innerPadding)
-                .padding(16.dp)
-                .verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            // Store Official Brand Logo
-            Box(
-                modifier = Modifier
-                    .size(84.dp)
-                    .clip(RoundedCornerShape(20.dp))
-                    .background(Color.White),
-                contentAlignment = Alignment.Center
-            ) {
-                Image(
-                    painter = painterResource(id = R.drawable.app_logo),
-                    contentDescription = "Baniachong Mart Logo",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxSize().padding(6.dp)
-                )
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "Baniachong ",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = GreenPrimary
-                )
-                Text(
-                    text = "Mart",
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = AmberSecondary
-                )
-            }
-
-            Text(
-                text = "বানিয়াচংয়ের বিশ্বস্ত অনলাইন বাজার",
-                fontSize = 13.sp,
-                color = TextSecondary
+            BottomMintWaveBackdrop(
+                modifier = Modifier.align(Alignment.BottomCenter)
             )
 
-            Spacer(modifier = Modifier.height(18.dp))
-
-            // --- Login / Customer Account Link ---
-            val isLoggedIn = isUserLoggedIn || customerName.isNotBlank()
-            val displayName = when {
-                customerName.isNotBlank() -> customerName
-                isUserLoggedIn -> "সম্মানিত গ্রাহক"
-                else -> ""
-            }
-
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Surface),
-                shape = RoundedCornerShape(10.dp),
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onNavigateToMyAccount() }
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Row(
+                // Top Green Curved Header + Overlapping Floating Logo Card matching reference
+                Box(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    GreenCurvedHeader(
+                        title = "অ্যাকাউন্ট",
+                        extraBottomSpace = 44.dp
+                    )
+
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .offset(y = 32.dp)
+                            .size(90.dp),
+                        shape = RoundedCornerShape(22.dp),
+                        color = Color.White,
+                        shadowElevation = 8.dp,
+                        border = androidx.compose.foundation.BorderStroke(0.6.dp, Color(0xFFE2E8F0))
+                    ) {
+                        Box(
+                            modifier = Modifier.fillMaxSize(),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.app_logo),
+                                contentDescription = "Baniachong Mart Logo",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(10.dp)
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(42.dp))
+
+                Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                        .padding(horizontal = 16.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "Baniachong ",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = Color(0xFF0B6E3A)
+                        )
+                        Text(
+                            text = "Mart",
+                            fontSize = 22.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = AmberSecondary
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    // Tagline with delicate side accent lines matching reference
                     Row(
-                        modifier = Modifier.weight(1f),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(0.86f)
                     ) {
                         Box(
                             modifier = Modifier
-                                .size(44.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isLoggedIn) GreenContainer else AmberContainer),
-                            contentAlignment = Alignment.Center
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(Color(0xFF86EFAC).copy(alpha = 0.65f))
+                        )
+                        Text(
+                            text = "বানিয়াচংয়ের বিশ্বস্ত অনলাইন বাজার",
+                            fontSize = 12.5.sp,
+                            color = Color(0xFF475569),
+                            modifier = Modifier.padding(horizontal = 10.dp)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(1.dp)
+                                .background(Color(0xFF86EFAC).copy(alpha = 0.65f))
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // --- Login / Customer Account Card ---
+                    val isLoggedIn = isUserLoggedIn || customerName.isNotBlank()
+                    val displayName = when {
+                        customerName.isNotBlank() -> customerName
+                        isUserLoggedIn -> "সম্মানিত গ্রাহক"
+                        else -> ""
+                    }
+
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        shadowElevation = 3.dp,
+                        border = androidx.compose.foundation.BorderStroke(0.8.dp, Color(0xFFEEF2F6)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onNavigateToMyAccount() }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Icon(
-                                imageVector = if (isLoggedIn) Icons.Default.CheckCircle else Icons.Default.Person,
-                                contentDescription = "Account",
-                                tint = if (isLoggedIn) GreenPrimary else AmberDark,
-                                modifier = Modifier.size(24.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            if (isLoggedIn) {
-                                Text(
-                                    text = displayName,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp,
-                                    color = GreenDark
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(7.dp)
-                                            .clip(CircleShape)
-                                            .background(GreenPrimary)
+                            Row(
+                                modifier = Modifier.weight(1f),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(if (isLoggedIn) Color(0xFFE7F7EC) else Color(0xFFFFF1E6)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = if (isLoggedIn) Icons.Default.CheckCircle else Icons.Default.Person,
+                                        contentDescription = "Account",
+                                        tint = if (isLoggedIn) GreenPrimary else Color(0xFFF57C00),
+                                        modifier = Modifier.size(24.dp)
                                     )
-                                    Spacer(modifier = Modifier.width(5.dp))
+                                }
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    if (isLoggedIn) {
+                                        Text(
+                                            text = displayName,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.5.sp,
+                                            color = GreenDark
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(7.dp)
+                                                    .clip(CircleShape)
+                                                    .background(GreenPrimary)
+                                            )
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Text(
+                                                text = "লগইন সক্রিয় • ড্যাশবোর্ড দেখুন",
+                                                fontSize = 12.sp,
+                                                color = GreenPrimary,
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        }
+                                    } else {
+                                        Text(
+                                            text = "লগইন / অ্যাকাউন্ট",
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 15.sp,
+                                            color = Color(0xFF0F172A)
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "লগইন করুন বা নতুন অ্যাকাউন্ট তৈরি করুন",
+                                            fontSize = 12.sp,
+                                            color = Color(0xFF64748B)
+                                        )
+                                    }
+                                }
+                            }
+
+                            if (isLoggedIn) {
+                                TextButton(
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            val cookieManager = android.webkit.CookieManager.getInstance()
+                                            cookieManager.removeAllCookies {
+                                                cookieManager.flush()
+                                            }
+                                            PreferenceManager.setLoggedOut()
+                                            Toast.makeText(context, "লগআউট সফল হয়েছে", Toast.LENGTH_SHORT).show()
+                                        }
+                                    },
+                                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                                ) {
                                     Text(
-                                        text = "লগইন সক্রিয় • ড্যাশবোর্ড দেখুন",
+                                        text = "লগআউট",
+                                        color = Color.Red.copy(alpha = 0.85f),
                                         fontSize = 12.sp,
-                                        color = GreenPrimary,
-                                        fontWeight = FontWeight.Medium
+                                        fontWeight = FontWeight.Bold
                                     )
                                 }
                             } else {
-                                Text(
-                                    text = "লগইন / অ্যাকাউন্ট",
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 15.sp,
-                                    color = TextPrimary
-                                )
-                                Spacer(modifier = Modifier.height(2.dp))
-                                Text(
-                                    text = "লগইন করুন বা নতুন অ্যাকাউন্ট তৈরি করুন",
-                                    fontSize = 12.sp,
-                                    color = TextSecondary
+                                Icon(
+                                    imageVector = Icons.Default.ChevronRight,
+                                    contentDescription = "Login",
+                                    tint = Color(0xFF64748B)
                                 )
                             }
                         }
                     }
 
-                    if (isLoggedIn) {
-                        TextButton(
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // --- 1. Wishlist (আমার পছন্দের পণ্য) ---
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        shadowElevation = 3.dp,
+                        border = androidx.compose.foundation.BorderStroke(0.8.dp, Color(0xFFEEF2F6)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { onNavigateToWishlist() }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFE8F7ED)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Favorite,
+                                        contentDescription = "Wishlist",
+                                        tint = Color(0xFFF57C00),
+                                        modifier = Modifier.size(23.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "আমার পছন্দের পণ্য (Wishlist)",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp,
+                                        color = Color(0xFF0F172A)
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "${wishlistIds.size} টি পণ্য সংরক্ষিত আছে",
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF64748B)
+                                    )
+                                }
+                            }
+
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = "Go",
+                                tint = Color(0xFF64748B)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // --- 2. Order History Button (আমার পূর্বের অর্ডারসমূহ) ---
+                    Surface(
+                        color = Color.White,
+                        shape = RoundedCornerShape(16.dp),
+                        shadowElevation = 3.dp,
+                        border = androidx.compose.foundation.BorderStroke(0.8.dp, Color(0xFFEEF2F6)),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(16.dp))
+                            .clickable { showOrderHistorySheet = true }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color(0xFFE6F1FC)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
+                                        contentDescription = "Order History",
+                                        tint = Color(0xFF1E88E5),
+                                        modifier = Modifier.size(23.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(14.dp))
+                                Column {
+                                    Text(
+                                        text = "আমার অর্ডারসমূহ (Order History)",
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 15.sp,
+                                        color = Color(0xFF0F172A)
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = if (orderHistory.isEmpty()) "খুঁজে দেখুন আপনার পূর্বের অর্ডারগুলো" else "${orderHistory.size} টি সফল অর্ডার সংরক্ষিত",
+                                        fontSize = 12.sp,
+                                        color = Color(0xFF64748B)
+                                    )
+                                }
+                            }
+
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = "View Orders",
+                                tint = Color(0xFF64748B)
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    // --- 3. Contact & Support Cards ---
+                    ContactActionCard(
+                        icon = Icons.Default.Call,
+                        title = "হটলাইন নম্বর",
+                        subtitle = ApiConstants.HOTLINE_DISPLAY,
+                        buttonText = "কল করুন",
+                        buttonIcon = Icons.Default.Call,
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_DIAL).apply {
+                                data = Uri.parse("tel:${ApiConstants.HOTLINE}")
+                            }
+                            context.startActivity(intent)
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    ContactActionCard(
+                        icon = Icons.AutoMirrored.Filled.Chat,
+                        title = "হোয়াটসঅ্যাপ সাপোর্ট",
+                        subtitle = "সরাসরি চ্যাটে অর্ডার বা প্রশ্ন করুন",
+                        buttonText = "চ্যাট করুন",
+                        buttonIcon = Icons.AutoMirrored.Filled.Chat,
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_VIEW).apply {
+                                data = Uri.parse("https://wa.me/8801306774466")
+                            }
+                            context.startActivity(intent)
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    ContactActionCard(
+                        icon = Icons.Default.LocationOn,
+                        title = "দোকানের ঠিকানা",
+                        subtitle = ApiConstants.STORE_ADDRESS,
+                        buttonText = null,
+                        onClick = {}
+                    )
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
+                    ContactActionCard(
+                        icon = Icons.Default.Email,
+                        title = "ইমেইল",
+                        subtitle = ApiConstants.STORE_EMAIL,
+                        buttonText = "মেইল করুন",
+                        buttonIcon = Icons.Default.Email,
+                        onClick = {
+                            val intent = Intent(Intent.ACTION_SENDTO).apply {
+                                data = Uri.parse("mailto:${ApiConstants.STORE_EMAIL}")
+                            }
+                            context.startActivity(intent)
+                        }
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    if (BuildConfig.ENABLE_EXTERNAL_UPDATE) {
+                        OutlinedButton(
                             onClick = {
                                 coroutineScope.launch {
-                                    val cookieManager = android.webkit.CookieManager.getInstance()
-                                    cookieManager.removeAllCookies {
-                                        cookieManager.flush()
+                                    val currentCode = try {
+                                        val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+                                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+                                            pInfo.longVersionCode.toInt()
+                                        } else {
+                                            @Suppress("DEPRECATION")
+                                            pInfo.versionCode
+                                        }
+                                    } catch (e: Exception) {
+                                        2
                                     }
-                                    PreferenceManager.setLoggedOut()
-                                    android.widget.Toast.makeText(context, "লগআউট সফল হয়েছে", android.widget.Toast.LENGTH_SHORT).show()
+                                    val update = AppUpdateManager.checkForUpdates(currentCode, currentVersionName)
+                                    if (update == null) {
+                                        Toast.makeText(context, "আপনার অ্যাপটি সর্বশেষ সংস্করণে আপ-টু-ডেট আছে (v$currentVersionName)", Toast.LENGTH_SHORT).show()
+                                    }
                                 }
                             },
-                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
-                        ) {
-                            Text(
-                                text = "লগআউট",
-                                color = Color.Red.copy(alpha = 0.85f),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    } else {
-                        Icon(
-                            imageVector = Icons.Default.ChevronRight,
-                            contentDescription = "Login",
-                            tint = TextSecondary
-                        )
-                    }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // --- 1. Wishlist (আমার পছন্দের পণ্য) ---
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Surface),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onNavigateToWishlist() }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(AmberContainer),
-                            contentAlignment = Alignment.Center
+                            shape = RoundedCornerShape(10.dp),
+                            border = androidx.compose.foundation.BorderStroke(1.dp, OutlineColor),
+                            colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Default.Favorite,
-                                contentDescription = "Wishlist",
-                                tint = AmberDark,
-                                modifier = Modifier.size(22.dp)
+                                imageVector = Icons.Default.SystemUpdate,
+                                contentDescription = null,
+                                tint = GreenPrimary,
+                                modifier = Modifier.size(16.dp)
                             )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(text = "অ্যাপ আপডেট চেক করুন", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column {
-                            Text(
-                                text = "আমার পছন্দের পণ্য (Wishlist)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = "${wishlistIds.size} টি পণ্য সংরক্ষিত আছে",
-                                fontSize = 12.sp,
-                                color = TextSecondary
-                            )
-                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
                     }
 
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = "Go",
-                        tint = TextSecondary
+                    Text(
+                        text = "অ্যাপ সংস্করণ v$currentVersionName • বানিয়াচং মার্ট",
+                        fontSize = 12.sp,
+                        color = TextTertiary
                     )
+
+                    Spacer(modifier = Modifier.height(34.dp))
                 }
             }
-
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // --- 2. Order History Button (আমার পূর্বের অর্ডারসমূহ) ---
-            Card(
-                colors = CardDefaults.cardColors(containerColor = Surface),
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { showOrderHistorySheet = true }
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(Color(0xFFE0F2FE)), // Light Sky Blue Container
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Filled.ReceiptLong,
-                                contentDescription = "Order History",
-                                tint = Color(0xFF0284C7), // Sky Blue Dark
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(14.dp))
-                        Column {
-                            Text(
-                                text = "আমার অর্ডারসমূহ (Order History)",
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 15.sp,
-                                color = TextPrimary
-                            )
-                            Text(
-                                text = if (orderHistory.isEmpty()) "পূর্বের কোনো অর্ডার নেই" else "${orderHistory.size} টি সফল অর্ডার সংরক্ষিত",
-                                fontSize = 12.sp,
-                                color = TextSecondary
-                            )
-                        }
-                    }
-
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = "View Orders",
-                        tint = TextSecondary
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // --- 3. Contact & Support Cards ---
-            ContactActionCard(
-                icon = Icons.Default.Call,
-                title = "হটলাইন নম্বর",
-                subtitle = ApiConstants.HOTLINE_DISPLAY,
-                buttonText = "কল করুন",
-                onClick = {
-                    val intent = Intent(Intent.ACTION_DIAL).apply {
-                        data = Uri.parse("tel:${ApiConstants.HOTLINE}")
-                    }
-                    context.startActivity(intent)
-                }
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            ContactActionCard(
-                icon = Icons.AutoMirrored.Filled.Chat,
-                title = "হোয়াটসঅ্যাপ সাপোর্ট",
-                subtitle = "সরাসরি চ্যাটে অর্ডার বা প্রশ্ন করুন",
-                buttonText = "চ্যাট করুন",
-                onClick = {
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        data = Uri.parse("https://wa.me/8801306774466")
-                    }
-                    context.startActivity(intent)
-                }
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            ContactActionCard(
-                icon = Icons.Default.LocationOn,
-                title = "দোকানের ঠিকানা",
-                subtitle = ApiConstants.STORE_ADDRESS,
-                buttonText = null,
-                onClick = {}
-            )
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            ContactActionCard(
-                icon = Icons.Default.Email,
-                title = "ইমেইল",
-                subtitle = ApiConstants.STORE_EMAIL,
-                buttonText = "মেইল করুন",
-                onClick = {
-                    val intent = Intent(Intent.ACTION_SENDTO).apply {
-                        data = Uri.parse("mailto:${ApiConstants.STORE_EMAIL}")
-                    }
-                    context.startActivity(intent)
-                }
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            if (BuildConfig.ENABLE_EXTERNAL_UPDATE) {
-                OutlinedButton(
-                    onClick = {
-                        coroutineScope.launch {
-                            val currentCode = try {
-                                val pInfo = context.packageManager.getPackageInfo(context.packageName, 0)
-                                if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                                    pInfo.longVersionCode.toInt()
-                                } else {
-                                    @Suppress("DEPRECATION")
-                                    pInfo.versionCode
-                                }
-                            } catch (e: Exception) {
-                                2
-                            }
-                            val update = AppUpdateManager.checkForUpdates(currentCode, currentVersionName)
-                            if (update == null) {
-                                Toast.makeText(context, "আপনার অ্যাপটি সর্বশেষ সংস্করণে আপ-টু-ডেট আছে (v$currentVersionName)", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    },
-                    shape = RoundedCornerShape(8.dp),
-                    border = androidx.compose.foundation.BorderStroke(1.dp, OutlineColor),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.SystemUpdate,
-                        contentDescription = null,
-                        tint = GreenPrimary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text(text = "অ্যাপ আপডেট চেক করুন", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                }
-
-                Spacer(modifier = Modifier.height(8.dp))
-            }
-
-            Text(
-                text = "অ্যাপ সংস্করণ v$currentVersionName • বানিয়াচং মার্ট",
-                fontSize = 12.sp,
-                color = TextTertiary
-            )
         }
 
         val profileUpdateInfo by AppUpdateManager.updateState.collectAsState()
@@ -832,46 +900,63 @@ fun ContactActionCard(
     title: String,
     subtitle: String,
     buttonText: String?,
+    buttonIcon: ImageVector? = null,
     onClick: () -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Surface),
-        shape = RoundedCornerShape(10.dp),
+    Surface(
+        color = Color.White,
+        shape = RoundedCornerShape(16.dp),
+        shadowElevation = 3.dp,
+        border = androidx.compose.foundation.BorderStroke(0.8.dp, Color(0xFFEEF2F6)),
         modifier = Modifier
             .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
             .clickable(enabled = buttonText != null) { onClick() }
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
+                .padding(horizontal = 14.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(GreenContainer),
+                    .size(46.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFE8F7ED)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = title, tint = GreenDark, modifier = Modifier.size(20.dp))
+                Icon(icon, contentDescription = title, tint = Color(0xFF0B6E3A), modifier = Modifier.size(22.dp))
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextPrimary)
-                Text(text = subtitle, fontSize = 12.sp, color = TextSecondary)
+                Text(text = title, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Color(0xFF0F172A))
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(text = subtitle, fontSize = 12.sp, color = Color(0xFF64748B))
             }
 
             if (buttonText != null) {
+                Spacer(modifier = Modifier.width(8.dp))
                 Button(
                     onClick = onClick,
-                    colors = ButtonDefaults.buttonColors(containerColor = if (title.contains("হটলাইন")) AmberSecondary else GreenPrimary),
-                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-                    shape = RoundedCornerShape(6.dp)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = if (title.contains("হটলাইন")) Color(0xFFF57C00) else Color(0xFF0B6E3A)
+                    ),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(10.dp)
                 ) {
-                    Text(text = buttonText, fontSize = 12.sp, color = Color.White)
+                    if (buttonIcon != null) {
+                        Icon(
+                            imageVector = buttonIcon,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Spacer(modifier = Modifier.width(5.dp))
+                    }
+                    Text(text = buttonText, fontSize = 12.5.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
         }

@@ -1,0 +1,106 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="210dp"
+    android:height="170dp"
+    android:viewportWidth="210"
+    android:viewportHeight="170">
+
+    <!-- Soft organic mint backdrop blob -->
+    <path
+        android:fillColor="#EAF7EE"
+        android:pathData="M42,88 C34,54 66,30 105,36 C138,40 174,56 176,88 C178,120 144,136 105,134 C68,132 48,116 42,88 Z" />
+
+    <!-- Subtle inner light circle -->
+    <path
+        android:fillColor="#DDF3E4"
+        android:pathData="M62,92 C62,68 82,52 108,52 C134,52 152,70 152,92 C152,114 134,126 108,126 C82,126 62,114 62,92 Z" />
+
+    <!-- Cheerful lime sparkle rays above cart -->
+    <path
+        android:strokeColor="#84CC16"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M86,36 L81,22" />
+    <path
+        android:strokeColor="#65A30D"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M105,32 L105,17" />
+    <path
+        android:strokeColor="#84CC16"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:pathData="M124,36 L130,23" />
+
+    <!-- Cart handle + shaft (Vibrant Orange) -->
+    <path
+        android:strokeColor="#F57C00"
+        android:strokeWidth="4.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M44,44 L61,46 L68,62" />
+    <path
+        android:fillColor="#F57C00"
+        android:pathData="M40,44 A4,4 0 1,1 48,44 A4,4 0 1,1 40,44 Z" />
+
+    <!-- Cart basket fill -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.85"
+        android:pathData="M66,58 L146,58 L135,102 L77,102 Z" />
+
+    <!-- Cart basket outer frame (Deep Forest Green) -->
+    <path
+        android:strokeColor="#0E733A"
+        android:strokeWidth="4.2"
+        android:strokeLineJoin="round"
+        android:strokeLineCap="round"
+        android:pathData="M65,58 L147,58 L136,102 L77,102 Z" />
+
+    <!-- Cart vertical + horizontal grid bars -->
+    <path
+        android:strokeColor="#0E733A"
+        android:strokeWidth="2.8"
+        android:strokeLineCap="round"
+        android:pathData="M86,60 L90,100 M106,60 L106,100 M126,60 L122,100 M71,73 L143,73 M74,88 L139,88" />
+
+    <!-- Bottom chassis bar + wheels -->
+    <path
+        android:strokeColor="#0E733A"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M77,102 L74,114 L134,114" />
+
+    <path
+        android:fillColor="#0E733A"
+        android:pathData="M78,125 A8.5,8.5 0 1,1 95,125 A8.5,8.5 0 1,1 78,125 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M83.5,125 A3,3 0 1,1 89.5,125 A3,3 0 1,1 83.5,125 Z" />
+
+    <path
+        android:fillColor="#0E733A"
+        android:pathData="M119,125 A8.5,8.5 0 1,1 136,125 A8.5,8.5 0 1,1 119,125 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M124.5,125 A3,3 0 1,1 130.5,125 A3,3 0 1,1 124.5,125 Z" />
+
+    <!-- Decorative floating green leaves matching reference -->
+    <path
+        android:fillColor="#4ADE80"
+        android:pathData="M42,102 C35,104 31,111 33,118 C40,116 44,110 42,102 Z" />
+    <path
+        android:fillColor="#84CC16"
+        android:pathData="M49,112 C45,115 44,120 48,123 C52,120 53,115 49,112 Z" />
+
+    <path
+        android:fillColor="#22C55E"
+        android:pathData="M156,118 C164,114 174,116 180,122 C173,128 162,126 156,118 Z" />
+    <path
+        android:strokeColor="#DCFCE7"
+        android:strokeWidth="1"
+        android:pathData="M159,119 L177,122" />
+    <path
+        android:fillColor="#84CC16"
+        android:pathData="M167,104 C172,102 177,104 179,109 C174,111 169,109 167,104 Z" />
+</vector>

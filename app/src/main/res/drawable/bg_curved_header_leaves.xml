@@ -1,0 +1,61 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="170dp"
+    android:height="120dp"
+    android:viewportWidth="170"
+    android:viewportHeight="120">
+
+    <!-- Back translucent forest-lime leaf -->
+    <path
+        android:fillColor="#4ADE80"
+        android:fillAlpha="0.34"
+        android:pathData="M80,10 C68,38 78,70 110,92 C126,64 126,30 100,4 Z" />
+    <path
+        android:strokeColor="#BBF7D0"
+        android:strokeAlpha="0.45"
+        android:strokeWidth="1.2"
+        android:pathData="M108,88 C96,62 92,34 96,8" />
+
+    <!-- Main bright vibrant green leaf sweeping from right -->
+    <path
+        android:fillColor="#22C55E"
+        android:fillAlpha="0.72"
+        android:pathData="M168,8 C132,12 104,36 96,74 C132,78 162,56 170,22 Z" />
+    <path
+        android:strokeColor="#DCFCE7"
+        android:strokeAlpha="0.65"
+        android:strokeWidth="1.4"
+        android:pathData="M99,72 C120,52 142,32 167,14" />
+    <path
+        android:strokeColor="#DCFCE7"
+        android:strokeAlpha="0.40"
+        android:strokeWidth="0.9"
+        android:pathData="M124,52 L118,36 M140,40 L134,26 M128,50 L146,52" />
+
+    <!-- Overlapping warm lime leaf lower right -->
+    <path
+        android:fillColor="#84CC16"
+        android:fillAlpha="0.82"
+        android:pathData="M170,38 C144,44 126,66 124,96 C148,96 168,78 170,48 Z" />
+    <path
+        android:strokeColor="#ECFCCB"
+        android:strokeAlpha="0.7"
+        android:strokeWidth="1.2"
+        android:pathData="M126,93 C140,74 154,58 169,44" />
+
+    <!-- Lower vertical pointed leaf peeking down -->
+    <path
+        android:fillColor="#4ADE80"
+        android:fillAlpha="0.75"
+        android:pathData="M118,74 C112,88 112,104 120,116 C129,105 130,88 118,74 Z" />
+    <path
+        android:strokeColor="#DCFCE7"
+        android:strokeAlpha="0.6"
+        android:strokeWidth="1"
+        android:pathData="M120,113 L119,77" />
+
+    <!-- Small accent droplet leaf -->
+    <path
+        android:fillColor="#A3E635"
+        android:fillAlpha="0.65"
+        android:pathData="M82,56 C76,62 76,72 82,78 C88,72 88,62 82,56 Z" />
+</vector>

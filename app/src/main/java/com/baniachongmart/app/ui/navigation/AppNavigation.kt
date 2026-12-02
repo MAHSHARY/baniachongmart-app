@@ -1,10 +1,11 @@
 package com.baniachongmart.app.ui.navigation
 
 import android.net.Uri
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.material.icons.Icons
@@ -117,26 +118,47 @@ fun AppNavigation(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
             if (showBottomBar) {
-                Column {
-                    HorizontalDivider(thickness = 0.8.dp, color = OutlineColor)
-                    NavigationBar(
-                        containerColor = Color.White,
-                        tonalElevation = 0.dp
+                Surface(
+                    color = Color.White,
+                    shape = androidx.compose.foundation.shape.RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+                    shadowElevation = 10.dp,
+                    border = androidx.compose.foundation.BorderStroke(0.6.dp, Color(0xFFEAEFF4)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .navigationBarsPadding()
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         bottomNavItems.forEach { screen ->
                             val isSelected = currentRoute == screen.route
-                            NavigationBarItem(
-                                selected = isSelected,
-                                onClick = {
-                                    navController.navigate(screen.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
+                            val itemColor = if (isSelected) GreenPrimary else Color(0xFF64748B)
+                            val pillBackground = if (isSelected) Color(0xFFE7F6EC) else Color.Transparent
+
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(22.dp))
+                                    .background(pillBackground)
+                                    .clickable {
+                                        navController.navigate(screen.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
                                         }
-                                        launchSingleTop = true
-                                        restoreState = true
                                     }
-                                },
-                                icon = {
+                                    .padding(vertical = 7.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
                                     if (screen == Screen.Cart && totalCartCount > 0) {
                                         BadgedBox(
                                             badge = {
@@ -144,36 +166,48 @@ fun AppNavigation(
                                                     containerColor = Color(0xFFEF4444),
                                                     contentColor = Color.White
                                                 ) {
-                                                    Text(text = totalCartCount.toString(), fontSize = 10.sp)
+                                                    Text(text = totalCartCount.toString(), fontSize = 9.5.sp, fontWeight = FontWeight.Bold)
                                                 }
                                             }
                                         ) {
-                                            screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
+                                            screen.icon?.let {
+                                                Icon(
+                                                    imageVector = it,
+                                                    contentDescription = screen.titleBn,
+                                                    tint = itemColor,
+                                                    modifier = Modifier.size(22.dp)
+                                                )
+                                            }
                                         }
                                     } else if (screen == Screen.Categories) {
                                         Icon(
                                             painter = painterResource(id = R.drawable.ic_nav_categories),
-                                            contentDescription = screen.titleBn
+                                            contentDescription = screen.titleBn,
+                                            tint = itemColor,
+                                            modifier = Modifier.size(22.dp)
                                         )
                                     } else {
-                                        screen.icon?.let { Icon(it, contentDescription = screen.titleBn) }
+                                        screen.icon?.let {
+                                            Icon(
+                                                imageVector = it,
+                                                contentDescription = screen.titleBn,
+                                                tint = itemColor,
+                                                modifier = Modifier.size(22.dp)
+                                            )
+                                        }
                                     }
-                                },
-                                label = {
+
+                                    Spacer(modifier = Modifier.height(3.dp))
+
                                     Text(
                                         text = screen.titleBn,
                                         fontSize = 11.sp,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
+                                        color = itemColor,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                        maxLines = 1
                                     )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = GreenPrimary,
-                                    selectedTextColor = GreenPrimary,
-                                    indicatorColor = GreenContainer,
-                                    unselectedIconColor = TextSecondary,
-                                    unselectedTextColor = TextSecondary
-                                )
-                            )
+                                }
+                            }
                         }
                     }
                 }
