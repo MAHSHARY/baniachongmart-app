@@ -1,8 +1,8 @@
 {
-  "versionCode": 18,
-  "versionName": "1.4.0",
+  "versionCode": 19,
+  "versionName": "1.4.1",
   "apkUrl": "https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk",
-  "title": "নতুন সংস্করণ ১.৪.০ উপলব্ধ!",
-  "releaseNotes": "• আমার অর্ডারসমূহ থেকে ১-ট্যাপ 'আবার অর্ডার করুন' (Quick Re-order)\n• ক্যাটাগরি পেজে দাম ও অফার অনুযায়ী Sort ও Filter সুবিধা\n• পণ্যের পেজে একাধিক ছবি সোয়াইপ গ্যালারি ও সম্পর্কিত আরও পণ্য\n• শেয়ার করা প্রোডাক্ট/ক্যাটাগরি লিংক সরাসরি অ্যাপে খোলার Deep Linking সাপোর্ট",
+  "title": "নতুন সংস্করণ ১.৪.১ উপলব্ধ!",
+  "releaseNotes": "• ক্যাটাগরিতে ড্রাফট (Draft) পণ্য আর গণনা হবে না — শুধুমাত্র লাইভ প্রকাশিত পণ্যের সঠিক সংখ্যা দেখাবে\n• যেসব ক্যাটাগরিতে শুধু ড্রাফট পণ্য রয়েছে সেগুলো অটোমেটিক লুকানো থাকবে",
   "forceUpdate": false
 }

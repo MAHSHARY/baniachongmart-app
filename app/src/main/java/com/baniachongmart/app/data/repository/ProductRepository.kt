@@ -172,8 +172,23 @@ class ProductRepository {
         try {
             val response = RetrofitClient.api.getCategories(perPage = 100)
             if (response.isNotEmpty()) {
-                val activeCategories = response.filter { it.count > 0 }.sortedByDescending { it.count }
-                val resultList = if (activeCategories.isNotEmpty()) activeCategories else response
+                val publishedProducts = fetchAllPublishedProductsSafe()
+                val resultList = if (publishedProducts != null) {
+                    val publishedCounts = mutableMapOf<Int, Int>()
+                    publishedProducts.forEach { product ->
+                        AppCache.productDetails[product.id] = product
+                        product.categories.forEach { catRef ->
+                            publishedCounts[catRef.id] = (publishedCounts[catRef.id] ?: 0) + 1
+                        }
+                    }
+                    response.map { cat ->
+                        cat.copy(count = publishedCounts[cat.id] ?: 0)
+                    }.filter { it.count > 0 }.sortedByDescending { it.count }
+                } else {
+                    val activeCategories = response.filter { it.count > 0 }.sortedByDescending { it.count }
+                    if (activeCategories.isNotEmpty()) activeCategories else response
+                }
+
                 AppCache.categories = resultList
                 Result.success(resultList)
             } else {
@@ -187,6 +202,27 @@ class ProductRepository {
             } else {
                 Result.success(MockDataProvider.fallbackCategories)
             }
+        }
+    }
+
+    private suspend fun fetchAllPublishedProductsSafe(): List<Product>? {
+        return try {
+            val allProducts = mutableListOf<Product>()
+            val seenIds = mutableSetOf<Int>()
+            var page = 1
+            val pageSize = 100
+            while (page <= 15) {
+                val pageResponse = RetrofitClient.api.getProducts(page = page, perPage = pageSize)
+                if (pageResponse.isEmpty()) break
+                pageResponse
+                    .filter { !it.isExcludedProduct() && seenIds.add(it.id) }
+                    .forEach { allProducts.add(it) }
+                if (pageResponse.size < pageSize) break
+                page++
+            }
+            if (allProducts.isNotEmpty()) allProducts else null
+        } catch (_: Exception) {
+            null
         }
     }
 
