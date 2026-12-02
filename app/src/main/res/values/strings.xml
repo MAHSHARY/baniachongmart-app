@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Baniachong Mart</string>
+    <string name="tagline">আপনার এলাকার অনলাইন মার্ট</string>
+    <string name="hotline_number">01306774466</string>
+    <string name="hotline_display">01306-774466</string>
+    <string name="store_location">বড় বাজার, বানিয়াচং, হবিগঞ্জ</string>
+    <string name="currency_symbol">৳</string>
+</resources>
