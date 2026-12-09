@@ -40,12 +40,14 @@ import java.util.regex.Pattern
 
 data class HomeBannerItem(
     val imageUrl: String,
-    val categorySlug: String? = null
+    val categorySlug: String? = null,
+    val productSlug: String? = null,
+    val linkUrl: String? = null
 )
 
 object HomeBannerProvider {
     private const val PREFS_NAME = "baniachong_home_banners"
-    private const val KEY_BANNERS_JSON = "key_cached_home_banners"
+    private const val KEY_BANNERS_JSON = "key_cached_home_banners_v2"
     private const val WP_BANNER_PAGE_URL =
         "https://baniachongmart.com/wp-json/wp/v2/pages?slug=app-home-banners&_fields=content,modified"
 
@@ -136,7 +138,16 @@ object HomeBannerProvider {
             val normalizedUrl = normalizeImageUrl(rawSrc) ?: continue
             if (seenUrls.add(normalizedUrl)) {
                 val categorySlug = extractCategorySlug(href)
-                result.add(HomeBannerItem(imageUrl = normalizedUrl, categorySlug = categorySlug))
+                val productSlug = if (categorySlug == null) extractProductSlug(href) else null
+                val linkUrl = normalizeLinkUrl(href)
+                result.add(
+                    HomeBannerItem(
+                        imageUrl = normalizedUrl,
+                        categorySlug = categorySlug,
+                        productSlug = productSlug,
+                        linkUrl = linkUrl
+                    )
+                )
             }
         }
         return result
@@ -167,6 +178,28 @@ object HomeBannerProvider {
         val p = Pattern.compile("""/product-category/(?:[^/]+/)*([^/?#]+)/?""", Pattern.CASE_INSENSITIVE)
         val m = p.matcher(href)
         return if (m.find()) m.group(1)?.trim()?.lowercase() else null
+    }
+
+    private fun extractProductSlug(href: String?): String? {
+        if (href.isNullOrBlank()) return null
+        val p = Pattern.compile("""/(?:product|shop)/([^/?#]+)/?""", Pattern.CASE_INSENSITIVE)
+        val m = p.matcher(href)
+        val slug = if (m.find()) m.group(1)?.trim() else null
+        return slug?.takeIf { it.isNotBlank() && !it.equals("page", ignoreCase = true) }
+    }
+
+    private fun normalizeLinkUrl(href: String?): String? {
+        val trimmed = href?.trim().orEmpty()
+        if (trimmed.isBlank() || trimmed == "#" || trimmed.startsWith("javascript:", ignoreCase = true)) {
+            return null
+        }
+        return when {
+            trimmed.startsWith("http://", ignoreCase = true) -> "https://" + trimmed.substring(7)
+            trimmed.startsWith("https://", ignoreCase = true) -> trimmed
+            trimmed.startsWith("//") -> "https:$trimmed"
+            trimmed.startsWith("/") -> "https://baniachongmart.com$trimmed"
+            else -> trimmed
+        }
     }
 }
 

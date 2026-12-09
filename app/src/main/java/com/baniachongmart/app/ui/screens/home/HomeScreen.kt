@@ -20,12 +20,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import android.content.Intent
+import android.net.Uri
 import com.baniachongmart.app.BuildConfig
 import com.baniachongmart.app.R
 import com.baniachongmart.app.data.repository.CartRepository
+import com.baniachongmart.app.data.repository.ProductRepository
 import com.baniachongmart.app.data.util.AppUpdateManager
 import com.baniachongmart.app.ui.components.*
 import com.baniachongmart.app.ui.theme.*
+import kotlinx.coroutines.launch
 
 @Composable
 fun HomeScreen(
@@ -41,6 +45,8 @@ fun HomeScreen(
     val cartItems by CartRepository.cartItems.collectAsState()
     val totalCartCount = cartItems.sumOf { it.quantity }
     val context = LocalContext.current
+    val coroutineScope = rememberCoroutineScope()
+    val bannerRepo = remember { ProductRepository() }
     val updateInfo by AppUpdateManager.updateState.collectAsState()
 
     // Background In-App Update Check on app start (direct flavor only for Play Store policy compliance)
@@ -121,14 +127,42 @@ fun HomeScreen(
                     BannerCarousel(
                         refreshSignal = isRefreshing,
                         onRemoteBannerClick = { banner ->
-                            val slug = banner.categorySlug
-                            if (!slug.isNullOrBlank()) {
+                            val openExternalUrl: (String?) -> Unit = { url ->
+                                if (!url.isNullOrBlank()) {
+                                    try {
+                                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                                    } catch (_: Exception) {}
+                                }
+                            }
+
+                            val catSlug = banner.categorySlug
+                            val prodSlug = banner.productSlug
+                            if (!catSlug.isNullOrBlank()) {
+                                val decodedCat = try {
+                                    Uri.decode(catSlug).lowercase()
+                                } catch (_: Exception) {
+                                    catSlug.lowercase()
+                                }
                                 val matchedCat = uiState.categories.find {
-                                    it.slug.equals(slug, ignoreCase = true)
+                                    it.slug.equals(catSlug, ignoreCase = true) ||
+                                        it.slug.equals(decodedCat, ignoreCase = true)
                                 }
                                 if (matchedCat != null) {
                                     onNavigateToCategory(matchedCat.id, matchedCat.cleanName)
+                                } else {
+                                    openExternalUrl(banner.linkUrl)
                                 }
+                            } else if (!prodSlug.isNullOrBlank()) {
+                                coroutineScope.launch {
+                                    val product = bannerRepo.getProductBySlug(prodSlug).getOrNull()
+                                    if (product != null) {
+                                        onProductClick(product.id)
+                                    } else {
+                                        openExternalUrl(banner.linkUrl)
+                                    }
+                                }
+                            } else {
+                                openExternalUrl(banner.linkUrl)
                             }
                         }
                     )
