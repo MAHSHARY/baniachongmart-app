@@ -76,6 +76,14 @@ fun CheckoutScreen(
         }
     }
 
+    // Safety guard: never leave the white loading overlay stuck forever
+    LaunchedEffect(isLoading) {
+        if (isLoading) {
+            delay(12_000L)
+            isLoading = false
+        }
+    }
+
     // Android back navigation handling
     BackHandler {
         if (webViewInstance?.canGoBack() == true && !isOrderCompleted) {
@@ -213,11 +221,24 @@ fun CheckoutScreen(
                             settings.setSupportMultipleWindows(false)
                             settings.javaScriptCanOpenWindowsAutomatically = false
                             settings.cacheMode = WebSettings.LOAD_DEFAULT
+                            settings.mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
+                            setBackgroundColor(android.graphics.Color.WHITE)
 
                             val cookieManager = CookieManager.getInstance()
                             cookieManager.setAcceptCookie(true)
                             cookieManager.setAcceptThirdPartyCookies(this, true)
-                            cookieManager.removeAllCookies(null)
+                            // Clear ONLY WooCommerce cart/session cookies synchronously so we preserve login
+                            // and avoid the async removeAllCookies(null) race with bootstrap fetch().
+                            val existingCookies = cookieManager.getCookie("https://baniachongmart.com").orEmpty()
+                            existingCookies.split(";").forEach { rawCookie ->
+                                val name = rawCookie.substringBefore("=").trim()
+                                if (name.startsWith("wp_woocommerce_session_") ||
+                                    name == "woocommerce_items_in_cart" ||
+                                    name == "woocommerce_cart_hash"
+                                ) {
+                                    cookieManager.setCookie("https://baniachongmart.com", "$name=; Max-Age=0; path=/")
+                                }
+                            }
                             cookieManager.flush()
 
                             // Script to hide headers, footers, website popups, sales notifications, floating ads, remove duplicate logo, and adjust primary logo
@@ -226,7 +247,7 @@ fun CheckoutScreen(
                                     function cleanCheckoutPage() {
                                         var selectors = [
                                             'header.site-header',
-                                            'footer',
+                                            'body > footer',
                                             '.site-footer',
                                             '.storefront-handheld-footer-bar',
                                             '.mobile-navigation',
@@ -239,8 +260,7 @@ fun CheckoutScreen(
                                             '.rtsb-cart-float-menu',
                                             '.rtsb-drawer-container',
                                             '.rtsb-flying-cart',
-                                            '.rtsb-notice',
-                                            '.rtsb-size-chart-popups-view',
+                                            '.qlwapp',
                                             '.woocommerce-store-notice',
                                             '.entry-banner',
                                             '.entry-banner-content',
@@ -297,7 +317,7 @@ fun CheckoutScreen(
                                     if (!style) {
                                         style = document.createElement('style');
                                         style.id = 'native-checkout-style';
-                                        style.innerHTML = 'header.site-header, footer, .site-footer, .storefront-handheld-footer-bar, .mobile-navigation, .breadcrumb, .rtsb-toast-container, .rtsb-notifications, .rtsb-notification-style-1, .rtsb-notifications-item, .rtsb-slider-bottom_left_fadein, .rtsb-cart-float-menu, .rtsb-drawer-container, .rtsb-flying-cart, .rtsb-notice, .woocommerce-store-notice, .entry-banner, .entry-banner-content, div[class*="rtsb-notification"], div[class*="toast"], div[class*="popup"], div[class*="notification"], div[class*="sales-pop"], div[id*="popup"], div[id*="notification"], .light-logo, a.light-logo, .additional-logo, img[src*="monochrome"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; width: 0 !important; max-height: 0 !important; overflow: hidden !important; position: absolute !important; left: -9999px !important; bottom: -9999px !important; z-index: -9999 !important; } .mean-container .mean-bar a.dark-logo img, a.dark-logo img { max-width: 195px !important; width: 195px !important; height: auto !important; max-height: 46px !important; min-height: 36px !important; object-fit: contain !important; display: block !important; } .mean-container .mean-bar { min-height: 58px !important; padding: 8px 16px !important; display: flex !important; align-items: center !important; background: #FFFFFF !important; border-bottom: 1px solid #E2E8F0 !important; } body { padding-top: 8px !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }';
+                                        style.innerHTML = 'header.site-header, body > footer, .site-footer, .storefront-handheld-footer-bar, .mobile-navigation, .breadcrumb, .rtsb-toast-container, .rtsb-notifications, .rtsb-notification-style-1, .rtsb-notifications-item, .rtsb-slider-bottom_left_fadein, .rtsb-cart-float-menu, .rtsb-drawer-container, .rtsb-flying-cart, .qlwapp, .woocommerce-store-notice, .entry-banner, .entry-banner-content, .light-logo, a.light-logo, .additional-logo, img[src*="monochrome"] { display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important; height: 0 !important; width: 0 !important; max-height: 0 !important; overflow: hidden !important; position: absolute !important; left: -9999px !important; bottom: -9999px !important; z-index: -9999 !important; } .mean-container .mean-bar a.dark-logo img, a.dark-logo img { max-width: 195px !important; width: 195px !important; height: auto !important; max-height: 46px !important; min-height: 36px !important; object-fit: contain !important; display: block !important; } .mean-container .mean-bar { min-height: 58px !important; padding: 8px 16px !important; display: flex !important; align-items: center !important; background: #FFFFFF !important; border-bottom: 1px solid #E2E8F0 !important; } body { padding-top: 8px !important; padding-bottom: 0 !important; margin-top: 0 !important; margin-bottom: 0 !important; }';
                                         (document.head || document.documentElement).appendChild(style);
                                     }
 
@@ -350,8 +370,12 @@ fun CheckoutScreen(
 
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     super.onPageFinished(view, url)
-                                    if (url != null && (url.contains("checkout") || url.contains("order-received"))) {
-                                        view?.evaluateJavascript(hideChromeAndPopupsScript, null)
+                                    val cleanUrl = url?.trimEnd('/') ?: ""
+                                    val isBootstrapPage = cleanUrl == "https://baniachongmart.com" || cleanUrl.startsWith("data:") || cleanUrl == "about:blank"
+                                    if (!isBootstrapPage) {
+                                        if (cleanUrl.contains("baniachongmart.com")) {
+                                            view?.evaluateJavascript(hideChromeAndPopupsScript, null)
+                                        }
                                         isLoading = false
                                     }
 
@@ -517,10 +541,17 @@ fun CheckoutScreen(
                                           fd.append('product_id', item.id);
                                           fd.append('quantity', item.quantity);
                                           try {
-                                            await fetch('https://baniachongmart.com/?wc-ajax=add_to_cart', {
+                                            const res = await fetch('https://baniachongmart.com/?wc-ajax=add_to_cart', {
                                               method: 'POST',
+                                              credentials: 'same-origin',
                                               body: fd
                                             });
+                                            const text = await res.text();
+                                            if (text && text.indexOf('"error":true') !== -1) {
+                                              await fetch('https://baniachongmart.com/?add-to-cart=' + encodeURIComponent(item.id) + '&quantity=' + encodeURIComponent(item.quantity), {
+                                                credentials: 'same-origin'
+                                              });
+                                            }
                                           } catch (e) {
                                             console.error('Add to cart failed for item:', item, e);
                                           }

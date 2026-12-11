@@ -1,8 +1,8 @@
 {
-  "versionCode": 24,
-  "versionName": "1.4.6",
+  "versionCode": 25,
+  "versionName": "1.4.7",
   "apkUrl": "https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk",
-  "title": "নতুন সংস্করণ ১.৪.৬ উপলব্ধ!",
-  "releaseNotes": "• হোম ব্যানারে যুক্ত করা যেকোনো প্রোডাক্ট (/shop/ বা /product/), ক্যাটাগরি ও কাস্টম পেজ লিংক সরাসরি অ্যাপ থেকে ওপেন করার সুবিধা\n• ইউনিকোড ও বাংলা স্লাগযুক্ত পণ্যের লিংক স্মার্ট সার্চ দিয়ে নির্ভুলভাবে শনাক্তকরণ",
+  "title": "নতুন সংস্করণ ১.৪.৭ উপলব্ধ!",
+  "releaseNotes": "• চেকআউট স্ক্রিন লোড হওয়ার পর সাদা হয়ে থাকার বাগ স্থায়ীভাবে ফিক্স করা হয়েছে\n• লগইন সেশন অক্ষুণ্ণ রেখে নির্ভুল WooCommerce কার্ট সিঙ্ক ও সেফটি লোডিং টাইমআউট যোগ করা হয়েছে",
   "forceUpdate": false
 }
