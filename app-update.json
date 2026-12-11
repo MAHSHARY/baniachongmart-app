@@ -1,8 +1,8 @@
 {
-  "versionCode": 25,
-  "versionName": "1.4.7",
+  "versionCode": 26,
+  "versionName": "1.4.8",
   "apkUrl": "https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk",
-  "title": "নতুন সংস্করণ ১.৪.৭ উপলব্ধ!",
-  "releaseNotes": "• চেকআউট স্ক্রিন লোড হওয়ার পর সাদা হয়ে থাকার বাগ স্থায়ীভাবে ফিক্স করা হয়েছে\n• লগইন সেশন অক্ষুণ্ণ রেখে নির্ভুল WooCommerce কার্ট সিঙ্ক ও সেফটি লোডিং টাইমআউট যোগ করা হয়েছে",
+  "title": "নতুন সংস্করণ ১.৪.৮ (Native Checkout Beta) উপলব্ধ!",
+  "releaseNotes": "• সম্পূর্ণ নতুন নেটিভ অ্যান্ড্রয়েড চেকআউট স্ক্রিন (Beta) — দ্রুত লোড, ডেলিভারি এলাকা নির্বাচন, কুপন কোড ও সেভড অ্যাড্রেস\n• প্রয়োজনে ওয়েব চেকআউটে সুইচ করার অপশনও যুক্ত করা হয়েছে",
   "forceUpdate": false
 }
