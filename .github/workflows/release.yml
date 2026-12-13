@@ -37,7 +37,10 @@ jobs:
           echo "$LEGACY_KEYSTORE_BASE64" | base64 --decode > app/debug.keystore
 
       - name: Build Direct Release APK
-        run: ./gradlew assembleDirectRelease
+        run: |
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew assembleDirectRelease --no-daemon --stacktrace
 
       - name: Prepare Release APK
         run: cp app/build/outputs/apk/direct/release/app-direct-release.apk BaniachongMart.apk

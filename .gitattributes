@@ -1,0 +1,3 @@
+# Keep gradlew LF so Linux CI runners execute #!/bin/sh cleanly
+gradlew text eol=lf
+*.sh text eol=lf
