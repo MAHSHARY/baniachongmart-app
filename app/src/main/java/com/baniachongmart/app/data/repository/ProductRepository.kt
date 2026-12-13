@@ -328,7 +328,7 @@ class ProductRepository {
         }
     }
 
-    suspend fun getProductBySlug(slug: String): Result<Product> = withContext(Dispatchers.IO) {
+    suspend fun getProductBySlug(slug: String, originalUrl: String? = null): Result<Product> = withContext(Dispatchers.IO) {
         try {
             val rawSlug = slug.trim().trim('/')
             if (rawSlug.isBlank()) return@withContext Result.failure(IllegalArgumentException("Empty slug"))
@@ -339,62 +339,91 @@ class ProductRepository {
                 rawSlug
             }
 
+            fun decodeSlug(s: String): String = try {
+                java.net.URLDecoder.decode(s, "UTF-8").trim().trim('/')
+            } catch (_: Exception) {
+                s.trim().trim('/')
+            }
+
             fun matchesSlug(product: Product): Boolean {
                 val pSlug = product.slug?.trim()?.trim('/') ?: return false
                 if (pSlug.equals(rawSlug, ignoreCase = true) || pSlug.equals(decodedSlug, ignoreCase = true)) {
                     return true
                 }
-                val pDecoded = try {
-                    java.net.URLDecoder.decode(pSlug, "UTF-8").trim().trim('/')
-                } catch (_: Exception) {
-                    pSlug
-                }
-                return pDecoded.equals(decodedSlug, ignoreCase = true)
+                val pDecoded = decodeSlug(pSlug)
+                return pDecoded.equals(decodedSlug, ignoreCase = true) ||
+                    decodedSlug.startsWith("$pDecoded-", ignoreCase = true)
             }
 
-            // 1. Check in-memory product cache first
+            // 1. Check in-memory product cache first (exact or prefix old-slug match)
             AppCache.productDetails.values.firstOrNull { !it.isExcludedProduct() && matchesSlug(it) }?.let {
                 return@withContext Result.success(it)
             }
 
-            // 2. Direct Store API lookup by raw or decoded slug
-            val directMatch = RetrofitClient.api.getProducts(slug = rawSlug, perPage = 1)
-                .firstOrNull { !it.isExcludedProduct() }
-                ?: if (decodedSlug != rawSlug) {
-                    RetrofitClient.api.getProducts(slug = decodedSlug, perPage = 1)
-                        .firstOrNull { !it.isExcludedProduct() }
-                } else {
-                    null
-                }
+            suspend fun lookupByExactSlug(candidateSlug: String): Product? {
+                if (candidateSlug.isBlank()) return null
+                return RetrofitClient.api.getProducts(slug = candidateSlug, perPage = 1)
+                    .firstOrNull { !it.isExcludedProduct() }
+            }
 
+            // 2. Direct Store API lookup by raw or decoded slug
+            val directMatch = lookupByExactSlug(rawSlug)
+                ?: if (decodedSlug != rawSlug) lookupByExactSlug(decodedSlug) else null
             if (directMatch != null) {
                 AppCache.productDetails[directMatch.id] = directMatch
                 return@withContext Result.success(directMatch)
             }
 
-            // 3. Fallback search (WooCommerce Store API ?slug= can return empty for Unicode/Bengali slugs)
-            val slugTokens = decodedSlug.split("-").filter { it.isNotBlank() }
-            val asciiQuery = slugTokens.filter { token ->
-                token.length >= 3 && token.all { ch -> ch.code in 32..126 }
-            }.take(4).joinToString(" ")
-            val generalQuery = slugTokens.take(4).joinToString(" ")
-
-            val candidates = buildList {
-                if (asciiQuery.isNotBlank()) {
-                    addAll(RetrofitClient.api.getProducts(search = asciiQuery, perPage = 10))
-                }
-                if (isEmpty() && generalQuery.isNotBlank() && generalQuery != asciiQuery) {
-                    addAll(RetrofitClient.api.getProducts(search = generalQuery, perPage = 10))
-                }
-            }.filter { !it.isExcludedProduct() }
-
-            val searchMatch = candidates.firstOrNull { matchesSlug(it) } ?: candidates.firstOrNull()
-            if (searchMatch != null) {
-                AppCache.productDetails[searchMatch.id] = searchMatch
-                Result.success(searchMatch)
-            } else {
-                Result.failure(NoSuchElementException("পণ্য পাওয়া যায়নি"))
+            // 3. Follow WordPress _wp_old_slug redirect if banner still points to an older product permalink
+            if (!originalUrl.isNullOrBlank()) {
+                try {
+                    val conn = (java.net.URL(originalUrl).openConnection() as java.net.HttpURLConnection).apply {
+                        requestMethod = "HEAD"
+                        instanceFollowRedirects = true
+                        connectTimeout = 5000
+                        readTimeout = 5000
+                        setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android; BaniachongMartApp)")
+                    }
+                    conn.responseCode
+                    val finalUrl = conn.url?.toString().orEmpty()
+                    conn.disconnect()
+                    val redirectedMatch = Regex("""/(?:product|shop)/([^/?#]+)/?""", RegexOption.IGNORE_CASE)
+                        .find(finalUrl)?.groupValues?.getOrNull(1)?.trim()
+                    if (!redirectedMatch.isNullOrBlank() && !redirectedMatch.equals(rawSlug, ignoreCase = true)) {
+                        val resolved = lookupByExactSlug(redirectedMatch)
+                            ?: lookupByExactSlug(decodeSlug(redirectedMatch))
+                        if (resolved != null) {
+                            AppCache.productDetails[resolved.id] = resolved
+                            return@withContext Result.success(resolved)
+                        }
+                    }
+                } catch (_: Exception) {}
             }
+
+            // 4. Progressive fallback search (shrinking token count handles changed/long slugs cleanly)
+            val slugTokens = decodedSlug.split("-").filter { it.isNotBlank() }
+            val asciiTokens = slugTokens.filter { token ->
+                token.length >= 2 && token.all { ch -> ch.code in 32..126 }
+            }
+
+            val queries = listOfNotNull(
+                asciiTokens.take(3).joinToString(" ").takeIf { it.isNotBlank() },
+                asciiTokens.take(2).joinToString(" ").takeIf { it.isNotBlank() },
+                slugTokens.take(3).joinToString(" ").takeIf { it.isNotBlank() },
+                slugTokens.take(2).joinToString(" ").takeIf { it.isNotBlank() }
+            ).distinct()
+
+            for (query in queries) {
+                val candidates = RetrofitClient.api.getProducts(search = query, perPage = 10)
+                    .filter { !it.isExcludedProduct() }
+                if (candidates.isNotEmpty()) {
+                    val match = candidates.firstOrNull { matchesSlug(it) } ?: candidates.first()
+                    AppCache.productDetails[match.id] = match
+                    return@withContext Result.success(match)
+                }
+            }
+
+            Result.failure(NoSuchElementException("পণ্য পাওয়া যায়নি"))
         } catch (e: Exception) {
             Result.failure(e)
         }

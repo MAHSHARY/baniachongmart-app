@@ -1,8 +1,8 @@
 {
-  "versionCode": 26,
-  "versionName": "1.4.8",
+  "versionCode": 27,
+  "versionName": "1.4.9",
   "apkUrl": "https://github.com/MAHSHARY/baniachongmart-app/releases/latest/download/BaniachongMart.apk",
-  "title": "নতুন সংস্করণ ১.৪.৮ (Native Checkout Beta) উপলব্ধ!",
-  "releaseNotes": "• সম্পূর্ণ নতুন নেটিভ অ্যান্ড্রয়েড চেকআউট স্ক্রিন (Beta) — দ্রুত লোড, ডেলিভারি এলাকা নির্বাচন, কুপন কোড ও সেভড অ্যাড্রেস\n• প্রয়োজনে ওয়েব চেকআউটে সুইচ করার অপশনও যুক্ত করা হয়েছে",
+  "title": "নতুন সংস্করণ ১.৪.৯ উপলব্ধ!",
+  "releaseNotes": "• হোম ব্যানারে পুরোনো বা পরিবর্তিত প্রোডাক্ট লিংক থাকলেও সরাসরি অ্যাপের ভেতরেই পণ্য ওপেন হওয়া ফিক্স করা হয়েছে\n• নেটিভ চেকআউট (BETA) ও ওয়েব চেকআউট অপশনসহ সম্পূর্ণ মসৃণ অভিজ্ঞতা",
   "forceUpdate": false
 }

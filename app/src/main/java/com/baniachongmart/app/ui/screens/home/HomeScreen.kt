@@ -154,7 +154,7 @@ fun HomeScreen(
                                 }
                             } else if (!prodSlug.isNullOrBlank()) {
                                 coroutineScope.launch {
-                                    val product = bannerRepo.getProductBySlug(prodSlug).getOrNull()
+                                    val product = bannerRepo.getProductBySlug(prodSlug, banner.linkUrl).getOrNull()
                                     if (product != null) {
                                         onProductClick(product.id)
                                     } else {
