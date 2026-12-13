@@ -1,4 +1,3 @@
-# Baniachong Mart - Native Android App 🛒📱
 
 বানিয়াচং মার্টের (https://baniachongmart.com/) জন্য তৈরি আধুনিক, ফুল নেটিভ অ্যান্ড্রয়েড ই-কমার্স অ্যাপ্লিকেশন।
 
